@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { AdminOrderDetail, AdminOrdersPage, AdminUser, DashboardData, MenuItem, OrderStatus, PointsSummary, Role } from './models';
+import { AdminOrderDetail, AdminOrdersPage, AdminReview, AdminUser, DashboardData, MenuItem, OrderStatus, PointsSummary, Role } from './models';
 
 export interface ItemInput {
     category_id: number;
@@ -75,4 +75,16 @@ export class AdminService {
             reason,
         });
     }
+
+      listReviews() {
+    return this.http.get<AdminReview[]>(`${this.base}/admin/reviews`);
+  }
+
+  setReviewStatus(id: number, status: 'visible' | 'hidden') {
+    return this.http.patch<{ id: number; status: 'visible' | 'hidden' }>(
+      `${this.base}/admin/reviews/${id}/status`,
+      { status }
+    );
+  }
+
 }

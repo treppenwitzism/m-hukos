@@ -164,3 +164,14 @@ export interface AdminUser {
   points_balance: number;
   created_at: string;
 }
+
+export interface AdminReview {
+  id: number;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  status: 'visible' | 'hidden';
+  author: string;
+  menu_item_id: number;
+  item_name: string;
+}
