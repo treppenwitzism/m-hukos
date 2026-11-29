@@ -83,7 +83,7 @@ function extractToken(text: string): string | null {
                 <div class="lines">
                   @for (i of r.order.items; track i.id) {
                     <div><span>{{ i.quantity }} × {{ i.name }}</span>
-                      <span>{{ i.line_total | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</span></div>
+                      <span>{{ i.points_cost_each ? 'Free · ' + (i.points_cost_each * i.quantity) + ' pts' : (i.line_total | currency: 'PHP' : 'symbol-narrow' : '1.0-2') }}</span></div>
                   }
                   <div class="total">
                     <span>{{ r.payment_due ? 'Total to collect' : 'Total (paid)' }}</span>

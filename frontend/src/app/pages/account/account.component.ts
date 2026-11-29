@@ -16,8 +16,9 @@ import { errorMessage } from '../../core/http-error';
         <span class="label">Your points</span>
         <strong class="big">{{ points.balance() ?? '–' }}</strong>
         <span class="label center">
-          Earn points on every dish marked "+ pts" once your order is paid. Ways to spend your points are coming soon.
+          Earn points on every dish marked "+ pts" once your order is paid. Spend them on free dishes marked as rewards.
         </span>
+          <a routerLink="/" [queryParams]="{ view: 'rewards' }" class="btn btn-primary btn-sm">Browse rewards</a>
       </section>
 
       <section class="history" aria-label="Points history">

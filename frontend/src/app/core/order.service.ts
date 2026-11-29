@@ -8,6 +8,7 @@ export interface CreateOrderBody {
   items: { menu_item_id: number; quantity: number }[];
   payment_method: PaymentMethod;
   scheduled_for?: string;
+  rewards?: { menu_item_id: number; quantity: number }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -16,14 +17,14 @@ export class OrderService {
   private base = environment.apiUrl;
 
   createOrder(body: CreateOrderBody) {
-    return this.http.post<{ order: Order }>(`${this.base}/orders`, body);
+    return this.http.post<{ order: Order, }>(`${this.base}/orders`, body);
   }
 
   pickupSlots(date: string) {
     return this.http.get<PickupSlots>(`${this.base}/orders/pickup-slots`, { params: { date } });
   }
 
-    list() {
+  list() {
     return this.http.get<{ orders: Order[] }>(`${this.base}/orders`).pipe(map((r) => r.orders));
   }
 

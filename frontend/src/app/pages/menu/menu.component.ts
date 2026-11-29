@@ -1,11 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MenuService } from '../../core/menu.service';
 import { CartService, MAX_QUANTITY } from '../../core/cart.service';
-import { Category } from '../../core/models';
 import { errorMessage } from '../../core/http-error';
 import { CartPanelComponent } from './cart-panel.component';
+import { AuthService } from '../../core/auth.service';
+import { PointsService } from '../../core/points.service';
+import { Category, MenuItem } from '../../core/models';
 
 @Component({
   selector: 'app-menu',
@@ -31,6 +33,27 @@ import { CartPanelComponent } from './cart-panel.component';
           <span class="soldout">Unavailable</span>
         }
       </ng-template>
+      <ng-template #reward let-item>
+        @if (item.points_cost && item.is_available) {
+          @if (!auth.isLoggedIn()) {
+            <a class="redeem" routerLink="/login" [queryParams]="{ returnUrl: '/' }">
+              Log in to redeem · {{ item.points_cost }} pts
+            </a>
+          } @else if (cart.rewardQuantity(item.id) === 0) {
+            <button type="button" class="redeem" [disabled]="!canAfford(item)" (click)="cart.addReward(item)">
+              {{ canAfford(item) ? 'Redeem · ' + item.points_cost + ' pts' : 'Need ' + (item.points_cost - remaining()) + ' more pts' }}
+            </button>
+          } @else {
+            <div class="redeem-step">
+              <button type="button" [attr.aria-label]="'Remove one free ' + item.name"
+                      (click)="cart.setRewardQuantity(item.id, cart.rewardQuantity(item.id) - 1)">−</button>
+              <span>{{ cart.rewardQuantity(item.id) }} free · {{ item.points_cost * cart.rewardQuantity(item.id) }} pts</span>
+              <button type="button" [attr.aria-label]="'Add one free ' + item.name"
+                      [disabled]="!canAfford(item)" (click)="cart.addReward(item)">+</button>
+            </div>
+          }
+        }
+      </ng-template>
       <section class="hero">
         <span class="eyebrow">Order ahead · Skip the wait</span>
         <h1>Satisfy every craving.</h1>
@@ -39,8 +62,8 @@ import { CartPanelComponent } from './cart-panel.component';
 
       <div class="layout">
         <section class="browse">
-                  @if (featured().length > 0 && !search().trim() && selectedCategory() === null) {
-            <section class="featured" aria-label="Featured dishes">
+          @if (featured().length > 0 && !search().trim() && selectedCategory() === null && !rewardsOnly()) {
+          <section class="featured" aria-label="Featured dishes">
               <h2 class="section-title"><span class="star">★</span> Featured</h2>
               <div class="featured-grid">
                 @for (item of featured(); track item.id) {
@@ -72,13 +95,29 @@ import { CartPanelComponent } from './cart-panel.component';
                  [value]="search()" (input)="onSearch($event)" />
 
           <div class="chips">
-            <button type="button" [class.active]="selectedCategory() === null" (click)="selectedCategory.set(null)">All</button>
+            <button type="button" [class.active]="selectedCategory() === null && !rewardsOnly()" (click)="pickCategory(null)">All</button>
+            @if (hasRewards()) {
+              <button type="button" class="rewards-chip" [class.active]="rewardsOnly()" (click)="showRewards()">★ Rewards</button>
+            }
             @for (c of chips(); track c.id) {
-              <button type="button" [class.active]="selectedCategory() === c.id" (click)="selectedCategory.set(c.id)">
+              <button type="button" [class.active]="selectedCategory() === c.id" (click)="pickCategory(c.id)">
                 {{ c.name }}
               </button>
             }
           </div>
+
+          @if (rewardsOnly()) {
+            <div class="reward-banner">
+              @if (auth.isLoggedIn()) {
+                You have <strong>{{ points.balance() ?? 0 }} pts</strong>
+                @if (cart.pointsSpent() > 0) {
+                  · {{ remaining() }} left after the rewards in your cart
+                }
+              } @else {
+                <a routerLink="/login" [queryParams]="{ returnUrl: '/' }">Log in</a> to see your points and claim rewards.
+              }
+            </div>
+          }
 
           @if (loading()) {
             <p class="note">Loading the menu...</p>
@@ -115,6 +154,7 @@ import { CartPanelComponent } from './cart-panel.component';
                       <ng-container *ngTemplateOutlet="buy; context: { $implicit: item }" />
                       </div>
                     </div>
+                    <ng-container *ngTemplateOutlet="reward; context: { $implicit: item }" />
                   </div>
                 </article>
               }
@@ -261,6 +301,21 @@ import { CartPanelComponent } from './cart-panel.component';
     .promo .btn-primary:hover { background: #000; }
     .promo .stepper { background: #fff; }
 
+    .chips button.rewards-chip:not(.active) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-text); }
+    .reward-banner { padding: 12px 16px; border-radius: 14px; background: var(--brand-tint); color: var(--brand-text); font-size: 14px; }
+    .reward-banner a { color: inherit; font-weight: 700; }
+
+    .redeem { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px;
+              border: 2px dashed var(--brand); border-radius: 999px; background: var(--brand-tint); color: var(--brand-text);
+              font: 700 13px var(--font-head); text-decoration: none; cursor: pointer; }
+    .redeem:disabled { border-color: var(--line); background: var(--bg-soft); color: var(--muted); cursor: default; }
+    .redeem-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid var(--brand);
+                   border-radius: 999px; background: var(--brand-tint); color: var(--brand-text); font: 700 13px var(--font-head); }
+    .redeem-step button { width: 38px; height: 38px; border: 0; border-radius: 999px; background: none; color: inherit;
+                          font-size: 20px; cursor: pointer; }
+    .redeem-step button:disabled { opacity: 0.4; cursor: default; }
+    .info > .redeem, .info > .redeem-step { margin-top: 8px; }
+
     @media (max-width: 900px) {
       .cartbar { bottom: calc(76px + env(safe-area-inset-bottom)); }
     }
@@ -301,10 +356,23 @@ export class MenuComponent {
     return this.categories()
       .filter((c) => selected === null || c.id === selected)
       .flatMap((c) => c.items)
+      .filter((i) => !this.rewardsOnly() || (i.points_cost && i.is_available))
       .filter(
         (i) => !q || i.name.toLowerCase().includes(q) || (i.description ?? '').toLowerCase().includes(q)
       );
   });
+
+  private route = inject(ActivatedRoute);
+  auth = inject(AuthService);
+  points = inject(PointsService);
+
+  rewardsOnly = signal(this.route.snapshot.queryParamMap.get('view') === 'rewards');
+
+  remaining = computed(() => (this.points.balance() ?? 0) - this.cart.pointsSpent());
+
+  hasRewards = computed(() =>
+    this.categories().some((c) => c.items.some((i) => i.points_cost && i.is_available))
+  );
 
   constructor() {
     this.load();
@@ -327,6 +395,24 @@ export class MenuComponent {
 
   onSearch(event: Event) {
     this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  canAfford(item: MenuItem): boolean {
+    return (
+      !!item.points_cost &&
+      this.remaining() >= item.points_cost &&
+      this.cart.rewardQuantity(item.id) < this.maxQuantity
+    );
+  }
+
+  showRewards() {
+    this.rewardsOnly.set(true);
+    this.selectedCategory.set(null);
+  }
+
+  pickCategory(id: number | null) {
+    this.rewardsOnly.set(false);
+    this.selectedCategory.set(id);
   }
 
   onSheetClick(event: Event) {

@@ -7,19 +7,20 @@ import { OrderService, CreateOrderBody } from '../../core/order.service';
 import { PaymentMethod } from '../../core/models';
 import { errorMessage } from '../../core/http-error';
 import { environment } from '../../../environments/environment';
+import { PointsService } from '../../core/points.service';
 
 @Component({
-    selector: 'app-checkout',
-    host: { class: 'wide' },
-    imports: [RouterLink, CurrencyPipe, DatePipe],
-    template: `
+  selector: 'app-checkout',
+  host: { class: 'wide' },
+  imports: [RouterLink, CurrencyPipe, DatePipe],
+  template: `
     <div class="page">
         <h1>Review order</h1>
 
         @if (menuError()) {
           <p class="error" role="alert">{{ menuError() }}</p>
           <button type="button" class="secondary" (click)="loadMenu()">Try again</button>
-        } @else if (cart.lines().length === 0) {
+        } @else if (cart.isEmpty()) {
           <p class="note">Your cart is empty.</p>
           <a routerLink="/" class="primary">Browse the menu</a>
         } @else {
@@ -46,6 +47,31 @@ import { environment } from '../../../environments/environment';
               </div>
             }
           </section>
+            @if (cart.rewards().length > 0) {
+              <section class="lines" aria-label="Rewards">
+                <h2 class="sub">Rewards</h2>
+                @for (r of cart.rewards(); track r.id) {
+                  <div class="line" [class.bad]="isRewardProblem(r.id)">
+                    <div class="line-info">
+                      <strong>{{ r.name }}</strong>
+                      <span class="free">Free · {{ r.points_cost }} pts each</span>
+                      @if (isRewardProblem(r.id)) {
+                        <span class="warn">No longer available as a reward. Remove it to continue.</span>
+                      }
+                    </div>
+                    <div class="stepper">
+                      <button type="button" [attr.aria-label]="'Remove one ' + r.name"
+                              (click)="cart.setRewardQuantity(r.id, r.quantity - 1)">−</button>
+                      <span>{{ r.quantity }}</span>
+                      <button type="button" [attr.aria-label]="'Add one ' + r.name"
+                              [disabled]="r.quantity >= maxQuantity || pointsLeft() < r.points_cost"
+                              (click)="cart.setRewardQuantity(r.id, r.quantity + 1)">+</button>
+                    </div>
+                    <span class="price">{{ r.points_cost * r.quantity }} pts</span>
+                  </div>
+                }
+              </section>
+            }
 
           <fieldset class="box">
             <legend>Pickup time</legend>
@@ -55,7 +81,7 @@ import { environment } from '../../../environments/environment';
             </label>
             <label class="radio">
               <input type="radio" name="pickup" [checked]="pickup() === 'later'"
-                     [disabled]="!onlineEnabled" (change)="setPickup('later')" />
+                  [disabled]="!onlineEnabled || freeOnly()" (change)="setPickup('later')" />
               Schedule for later
             </label>
 
@@ -80,6 +106,9 @@ import { environment } from '../../../environments/environment';
               }
             }
 
+            @if (freeOnly()) {
+              <span class="hint">Orders paid fully with points are collected at the counter as soon as possible.</span>
+            }
             @if (!onlineEnabled) {
               <span class="hint">Scheduled orders need online payment, which is coming soon.</span>
             } @else {
@@ -92,6 +121,13 @@ import { environment } from '../../../environments/environment';
           <section class="totals" aria-label="Totals">
             <div><span>Subtotal</span><span>{{ cart.subtotal() | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</span></div>
             <div class="grand">
+              @if (cart.pointsSpent() > 0) {
+              <div class="pts"><span>Points used</span><span>{{ cart.pointsSpent() }} pts</span></div>
+              <div class="pts"><span>Points left</span><span>{{ pointsLeft() }} pts</span></div>
+              @if (!pointsOk()) {
+                <span class="error">You don't have enough points for these rewards. Remove one to continue.</span>
+              }
+            }
               <span>Total</span><span>{{ cart.subtotal() | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</span>
             </div>
             @if (pointsPreview() > 0) {
@@ -105,9 +141,9 @@ import { environment } from '../../../environments/environment';
 
           <footer class="actions">
             <button type="button" class="primary" [disabled]="!canOrder() || isScheduled()" (click)="place('counter')">
-              Pay at the counter
+              {{ freeOnly() ? 'Place order · nothing to pay' : 'Pay at the counter' }}
             </button>
-            <button type="button" class="secondary" [disabled]="!canOrder() || !onlineEnabled" (click)="place('paymongo')">
+            <button type="button" class="secondary" [disabled]="!canOrder() || !onlineEnabled || freeOnly()" (click)="place('paymongo')">
               Pay online with PayMongo
             </button>
             <span class="hint center">
@@ -123,7 +159,7 @@ import { environment } from '../../../environments/environment';
         }
     </div>
   `,
-    styles: `
+  styles: `
     .page { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 20px; }
     .note { text-align: center; color: var(--muted); margin: 24px 0 0; }
@@ -188,6 +224,10 @@ import { environment } from '../../../environments/environment';
     .done { max-width: 520px; margin: 32px auto; padding: 36px 32px; align-items: center; text-align: center;
             background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; }
 
+    .sub { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-text); }
+    .free { font-size: 12px; font-weight: 600; color: var(--brand-text); }
+    .pts { font-size: 13px; color: var(--muted); }
+
     @media (max-width: 999px) {
       .co-grid { grid-template-columns: 1fr; }
       .co-side { position: static; }
@@ -196,126 +236,153 @@ import { environment } from '../../../environments/environment';
   `,
 })
 export class CheckoutComponent {
-    cart = inject(CartService);
-    private menuService = inject(MenuService);
-    private orderService = inject(OrderService);
-    private router = inject(Router);
+  cart = inject(CartService);
+  private menuService = inject(MenuService);
+  private orderService = inject(OrderService);
+  private router = inject(Router);
 
-    readonly onlineEnabled = environment.onlinePaymentsEnabled;
-    readonly maxQuantity = MAX_QUANTITY;
-    readonly today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local time
+  readonly onlineEnabled = environment.onlinePaymentsEnabled;
+  readonly maxQuantity = MAX_QUANTITY;
+  readonly today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local time
 
-    menuLoaded = signal(false);
-    menuError = signal('');
-    availableIds = signal<Set<number>>(new Set());
+  menuLoaded = signal(false);
+  menuError = signal('');
+  availableIds = signal<Set<number>>(new Set());
 
-    pickup = signal<'asap' | 'later'>('asap');
-    date = signal('');
-    slots = signal<string[]>([]);
-    slot = signal('');
-    slotsLoading = signal(false);
-    slotsError = signal('');
+  pickup = signal<'asap' | 'later'>('asap');
+  date = signal('');
+  slots = signal<string[]>([]);
+  slot = signal('');
+  slotsLoading = signal(false);
+  slotsError = signal('');
 
-    submitting = signal(false);
-    error = signal('');
+  submitting = signal(false);
+  error = signal('');
 
-    isScheduled = computed(() => this.pickup() === 'later');
+  isScheduled = computed(() => this.pickup() === 'later');
 
-    problemIds = computed(() =>
-        this.menuLoaded()
-            ? new Set(this.cart.lines().filter((l) => !this.availableIds().has(l.id)).map((l) => l.id))
-            : new Set<number>()
-    );
+  problemIds = computed(() =>
+    this.menuLoaded()
+      ? new Set(this.cart.lines().filter((l) => !this.availableIds().has(l.id)).map((l) => l.id))
+      : new Set<number>()
+  );
 
-    pointsPreview = computed(() =>
-        this.cart.lines().reduce((sum, l) => sum + l.points_reward * l.quantity, 0)
-    );
+  pointsPreview = computed(() =>
+    this.cart.lines().reduce((sum, l) => sum + l.points_reward * l.quantity, 0)
+  );
 
-    canOrder = computed(
-        () =>
-            this.menuLoaded() &&
-            this.cart.lines().length > 0 &&
-            this.problemIds().size === 0 &&
-            (!this.isScheduled() || !!this.slot()) &&
-            !this.submitting()
-    );
+  canOrder = computed(
+    () =>
+      this.menuLoaded() &&
+      !this.cart.isEmpty() &&
+      this.problemIds().size === 0 &&
+      this.rewardProblems().size === 0 &&
+      this.pointsOk() &&
+      !(this.freeOnly() && this.isScheduled()) &&
+      (!this.isScheduled() || !!this.slot()) &&
+      !this.submitting()
+  );
 
-    constructor() {
-        this.loadMenu();
+  points = inject(PointsService);
+  redeemableIds = signal<Set<number>>(new Set());
+
+  freeOnly = computed(() => this.cart.lines().length === 0 && this.cart.rewards().length > 0);
+
+  pointsLeft = computed(() => (this.points.balance() ?? 0) - this.cart.pointsSpent());
+  pointsOk = computed(
+    () => this.cart.pointsSpent() === 0 || (this.points.balance() !== null && this.pointsLeft() >= 0)
+  );
+
+  rewardProblems = computed(() =>
+    this.menuLoaded()
+      ? new Set(this.cart.rewards().filter((r) => !this.redeemableIds().has(r.id)).map((r) => r.id))
+      : new Set<number>()
+  );
+
+  isRewardProblem(id: number): boolean {
+    return this.rewardProblems().has(id);
+  }
+
+  constructor() {
+    this.loadMenu();
+    this.points.refresh();
+  }
+
+  isProblem(id: number): boolean {
+    return this.problemIds().has(id);
+  }
+
+  loadMenu() {
+    this.menuError.set('');
+    this.menuService.getMenu().subscribe({
+      next: (categories) => {
+        const items = categories.flatMap((c) => c.items);
+        this.cart.syncWithMenu(items);
+        this.availableIds.set(new Set(items.filter((i) => i.is_available).map((i) => i.id)));
+        this.redeemableIds.set(new Set(items.filter((i) => i.is_available && i.points_cost).map((i) => i.id)));
+        this.menuLoaded.set(true);
+      },
+      error: (err) => this.menuError.set(errorMessage(err)),
+    });
+  }
+
+  setPickup(mode: 'asap' | 'later') {
+    this.pickup.set(mode);
+    this.error.set('');
+    if (mode === 'later' && !this.date()) {
+      this.date.set(this.today);
+      this.loadSlots();
     }
+  }
 
-    isProblem(id: number): boolean {
-        return this.problemIds().has(id);
-    }
+  onDate(value: string) {
+    this.date.set(value);
+    this.loadSlots();
+  }
 
-    loadMenu() {
-        this.menuError.set('');
-        this.menuService.getMenu().subscribe({
-            next: (categories) => {
-                const items = categories.flatMap((c) => c.items);
-                this.cart.syncWithMenu(items);
-                this.availableIds.set(new Set(items.filter((i) => i.is_available).map((i) => i.id)));
-                this.menuLoaded.set(true);
-            },
-            error: (err) => this.menuError.set(errorMessage(err)),
-        });
-    }
+  loadSlots() {
+    const date = this.date();
+    if (!date) return;
+    this.slot.set('');
+    this.slots.set([]);
+    this.slotsError.set('');
+    this.slotsLoading.set(true);
+    this.orderService.pickupSlots(date).subscribe({
+      next: (res) => {
+        if (this.date() !== date) return;
+        this.slots.set(res.slots);
+        this.slotsLoading.set(false);
+      },
+      error: (err) => {
+        this.slotsError.set(errorMessage(err));
+        this.slotsLoading.set(false);
+      },
+    });
+  }
 
-    setPickup(mode: 'asap' | 'later') {
-        this.pickup.set(mode);
-        this.error.set('');
-        if (mode === 'later' && !this.date()) {
-            this.date.set(this.today);
-            this.loadSlots();
-        }
-    }
+  place(method: PaymentMethod) {
+    if (!this.canOrder()) return;
+    this.submitting.set(true);
+    this.error.set('');
 
-    onDate(value: string) {
-        this.date.set(value);
-        this.loadSlots();
-    }
+    const body: CreateOrderBody = {
+      items: this.cart.lines().map((l) => ({ menu_item_id: l.id, quantity: l.quantity })),
+      rewards: this.cart.rewards().map((r) => ({ menu_item_id: r.id, quantity: r.quantity })),
+      payment_method: method,
+      ...(this.isScheduled() ? { scheduled_for: this.slot() } : {}),
+    };
 
-    loadSlots() {
-        const date = this.date();
-        if (!date) return;
-        this.slot.set('');
-        this.slots.set([]);
-        this.slotsError.set('');
-        this.slotsLoading.set(true);
-        this.orderService.pickupSlots(date).subscribe({
-            next: (res) => {
-                if (this.date() !== date) return;
-                this.slots.set(res.slots);
-                this.slotsLoading.set(false);
-            },
-            error: (err) => {
-                this.slotsError.set(errorMessage(err));
-                this.slotsLoading.set(false);
-            },
-        });
-    }
-
-    place(method: PaymentMethod) {
-        if (!this.canOrder()) return;
-        this.submitting.set(true);
-        this.error.set('');
-
-        const body: CreateOrderBody = {
-            items: this.cart.lines().map((l) => ({ menu_item_id: l.id, quantity: l.quantity })),
-            payment_method: method,
-            ...(this.isScheduled() ? { scheduled_for: this.slot() } : {}),
-        };
-
-        this.orderService.createOrder(body).subscribe({
-            next: (res) => {
-                this.cart.clear();
-                this.submitting.set(false);
-                this.router.navigate(['/orders', res.order.id]);
-            },
-            error: (err) => {
-                this.error.set(errorMessage(err));
-                this.submitting.set(false);
-            },
-        });
-    }
+    this.orderService.createOrder(body).subscribe({
+      next: (res) => {
+        this.cart.clear();
+        this.points.refresh();
+        this.submitting.set(false);
+        this.router.navigate(['/orders', res.order.id]);
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.submitting.set(false);
+      },
+    });
+  }
 }

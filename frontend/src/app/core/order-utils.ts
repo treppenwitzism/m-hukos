@@ -20,7 +20,9 @@ export function statusLabel(order: Order): string {
 }
 
 export function itemsSummary(order: Order): string {
-  return order.items.map((i) => `${i.quantity} × ${i.name}`).join(', ');
+  return order.items
+    .map((i) => `${i.quantity} × ${i.name}${i.points_cost_each ? ' (free)' : ''}`)
+    .join(', ');
 }
 
 export function statusName(status: OrderStatus): string {

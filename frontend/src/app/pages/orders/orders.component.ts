@@ -5,6 +5,7 @@ import { OrderService } from '../../core/order.service';
 import { Order } from '../../core/models';
 import { errorMessage } from '../../core/http-error';
 import { hasQr, itemsSummary, statusLabel } from '../../core/order-utils';
+import { PointsService } from '../../core/points.service';
 
 @Component({
   selector: 'app-orders',
@@ -92,6 +93,7 @@ import { hasQr, itemsSummary, statusLabel } from '../../core/order-utils';
 })
 export class OrdersComponent {
   private orderService = inject(OrderService);
+  private points = inject(PointsService);
 
   readonly label = statusLabel;
   readonly has = hasQr;
@@ -130,6 +132,7 @@ export class OrdersComponent {
       next: (updated) => {
         this.orders.update((list) => list.map((o) => (o.id === updated.id ? updated : o)));
         this.busyId.set(null);
+        this.points.refresh();
       },
       error: (err) => {
         this.actionError.set(errorMessage(err));

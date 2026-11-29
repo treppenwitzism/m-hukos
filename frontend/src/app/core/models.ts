@@ -70,6 +70,7 @@ export interface OrderItem {
   quantity: number;
   unit_price: number;
   line_total: number;
+  points_cost_each?: number;
 }
 
 export interface Order {
@@ -82,6 +83,7 @@ export interface Order {
   payment_method?: PaymentMethod | null;
   items: OrderItem[];
   points_earned?: number;
+  points_spent?: number;
 }
 
 export interface PickupSlots {
