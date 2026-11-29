@@ -10,6 +10,7 @@ import { environment } from '../../../environments/environment';
 
 @Component({
     selector: 'app-checkout',
+    host: { class: 'wide' },
     imports: [RouterLink, CurrencyPipe, DatePipe],
     template: `
     <div class="page">
@@ -22,6 +23,8 @@ import { environment } from '../../../environments/environment';
           <p class="note">Your cart is empty.</p>
           <a routerLink="/" class="primary">Browse the menu</a>
         } @else {
+          <div class="co-grid">
+          <div class="co-main">
           <section class="lines" aria-label="Items">
             @for (line of cart.lines(); track line.id) {
               <div class="line" [class.bad]="isProblem(line.id)">
@@ -84,6 +87,8 @@ import { environment } from '../../../environments/environment';
             }
           </fieldset>
 
+          </div>
+          <aside class="co-side">
           <section class="totals" aria-label="Totals">
             <div><span>Subtotal</span><span>{{ cart.subtotal() | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</span></div>
             <div class="grand">
@@ -113,6 +118,8 @@ import { environment } from '../../../environments/environment';
               }
             </span>
           </footer>
+          </aside>
+          </div>
         }
     </div>
   `,
@@ -152,6 +159,40 @@ import { environment } from '../../../environments/environment';
     .secondary { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-weight: 600;
                  font-size: 15px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
+        .page { padding: 24px; gap: 20px; }
+    h1 { font-size: 28px; }
+
+    .co-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+    .co-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .co-side { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 14px; padding: 20px;
+               background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+
+    .line { padding: 12px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+    .price { font-family: var(--font-head); font-weight: 700; }
+    .stepper { border: 2px solid var(--ink); border-radius: 999px; }
+    .stepper button { width: 38px; height: 38px; border-radius: 999px; background: none; }
+
+    .box { padding: 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+    .when input, .when select { border: 2px solid var(--line); border-radius: 14px; }
+
+    .grand { font-family: var(--font-head); border-top: 1.5px solid var(--line); }
+    .reward { padding: 10px 14px; border-radius: 12px; background: var(--brand-tint); color: var(--brand-text); }
+
+    .primary { border: 0; border-radius: 999px; background: var(--brand); color: var(--on-brand);
+               font-family: var(--font-head); font-weight: 700; box-shadow: 0 4px 0 var(--ink); }
+    .primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .primary:disabled { box-shadow: none; }
+    .secondary { border: 2px solid var(--ink); border-radius: 999px; font-family: var(--font-head); font-weight: 700; }
+
+    .done { max-width: 520px; margin: 32px auto; padding: 36px 32px; align-items: center; text-align: center;
+            background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; }
+
+    @media (max-width: 999px) {
+      .co-grid { grid-template-columns: 1fr; }
+      .co-side { position: static; }
+      .page { padding: 16px; }
+    }
   `,
 })
 export class CheckoutComponent {

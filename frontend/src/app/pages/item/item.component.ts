@@ -11,6 +11,7 @@ import { errorMessage } from '../../core/http-error';
 
 @Component({
   selector: 'app-item',
+  host: { class: 'wide' },
   imports: [RouterLink, CurrencyPipe, DatePipe],
   template: `
     <div class="page">
@@ -25,6 +26,7 @@ import { errorMessage } from '../../core/http-error';
       } @else {
         @let dish = item()!;
 
+        <div class="item-grid">
         <div class="photo">
           @if (dish.image_url) {
             <img [src]="dish.image_url" [alt]="dish.name" />
@@ -33,6 +35,7 @@ import { errorMessage } from '../../core/http-error';
           }
         </div>
 
+        <div class="item-info">
         <section class="details">
           <div class="title">
             <h1>{{ dish.name }}</h1>
@@ -145,6 +148,8 @@ import { errorMessage } from '../../core/http-error';
             <p class="note-small">Be the first to review this dish.</p>
           }
         </section>
+        </div>
+        </div>
       }
     </div>
   `,
@@ -192,6 +197,56 @@ import { errorMessage } from '../../core/http-error';
     textarea { padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; font: inherit; font-size: 15px; resize: vertical; }
     .form-actions { display: flex; gap: 8px; }
     .form-actions .add { flex: 1; }
+        .page { padding: 24px; }
+    .back { padding: 0; min-height: 40px; margin-bottom: 8px; font-weight: 700; font-size: 14px; color: var(--ink);
+            text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .note { margin: 32px 0; }
+
+    .item-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .item-info { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+    .photo { position: sticky; top: 96px; height: auto; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px;
+             background: repeating-linear-gradient(135deg, var(--brand-tint) 0 16px, var(--cream) 16px 32px);
+             color: var(--brand-text); font-weight: 600; }
+
+    .details { padding: 0; gap: 12px; }
+    h1 { font-size: 32px; line-height: 1.15; }
+    h2 { font-size: 20px; }
+    .title strong { font-family: var(--font-head); font-weight: 800; font-size: 26px; white-space: nowrap; }
+    .rating { font-size: 15px; }
+    .stars { color: var(--star); }
+    .desc { font-size: 16px; }
+    .reward { align-self: flex-start; padding: 8px 14px; border-radius: 12px; background: var(--brand-tint);
+              color: var(--brand-text); }
+    .unavailable { border: 2px dashed var(--line); border-radius: 14px; }
+
+    .buy { margin-top: 12px; gap: 16px; }
+    .stepper { border: 2px solid var(--ink); border-radius: 999px; }
+    .stepper button { width: 46px; height: 46px; border-radius: 999px; background: none; }
+    .stepper button:disabled { color: #B5B5AF; }
+    .add { min-height: 52px; border-radius: 999px; background: var(--brand); color: var(--on-brand);
+           font-family: var(--font-head); font-weight: 700; box-shadow: 0 4px 0 var(--ink); }
+    .add:hover:not(:disabled) { background: var(--brand-hover); }
+    .add:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .add:disabled { box-shadow: none; }
+    .secondary { border: 2px solid var(--ink); border-radius: 999px; font-family: var(--font-head); font-weight: 700; }
+
+    .reviews { padding: 0; gap: 14px; }
+    .link { color: var(--brand-text); font-weight: 600; }
+    .review { padding: 14px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+    .review.own { background: var(--brand-tint); border-color: transparent; }
+    .form { padding: 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+    .stars-input button.on { color: var(--star); }
+    textarea { border: 2px solid var(--line); border-radius: 14px; }
+    textarea:focus-visible { outline: none; border-color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .page { padding: 12px 16px 24px; }
+      .item-grid { grid-template-columns: 1fr; gap: 16px; }
+      .photo { position: static; border-radius: 16px; }
+      h1 { font-size: 24px; }
+    }
   `,
 })
 export class ItemComponent {
