@@ -2,25 +2,28 @@ const { pool } = require('../config/db');
 
 async function findMenuItemsByIds(ids, db = pool) {
   const [rows] = await db.query(
-    'SELECT id, name, price, is_available, points_reward FROM menu_items WHERE id IN (?) AND is_deleted = 0',
+    'SELECT id, name, price, is_available, points_reward, points_cost FROM menu_items WHERE id IN (?) AND is_deleted = 0',
     [ids]
   );
   return rows;
 }
 
-async function createOrder({ user_id, total, scheduled_for }, db = pool) {
+async function createOrder({ user_id, total, scheduled_for, points_spent = 0 }, db = pool) {
   const [result] = await db.query(
-    'INSERT INTO orders (user_id, total, scheduled_for) VALUES (?, ?, ?)',
-    [user_id, total, scheduled_for]
+    'INSERT INTO orders (user_id, total, scheduled_for, points_spent) VALUES (?, ?, ?, ?)',
+    [user_id, total, scheduled_for, points_spent]
   );
   return result.insertId;
 }
 
 // One INSERT for all lines
 async function createOrderItems(orderId, lines, db = pool) {
-  const values = lines.map((line) => [orderId, line.menu_item_id, line.quantity, line.unit_price, line.points_each]);
+  const values = lines.map((line) => [
+    orderId, line.menu_item_id, line.quantity, line.unit_price,
+    line.points_each ?? 0, line.points_cost_each ?? 0,
+  ]);
   await db.query(
-    'INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price, points_each) VALUES ?',
+    'INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price, points_each, points_cost_each) VALUES ?',
     [values]
   );
 }
@@ -30,7 +33,7 @@ async function attachItems(orders) {
   if (orders.length === 0) return [];
 
   const [items] = await pool.query(
-    `SELECT oi.order_id, oi.id, oi.menu_item_id, mi.name, oi.quantity, oi.unit_price, oi.points_each
+    `SELECT oi.order_id, oi.id, oi.menu_item_id, mi.name, oi.quantity, oi.unit_price, oi.points_each, oi.points_cost_each
      FROM order_items oi
      JOIN menu_items mi ON mi.id = oi.menu_item_id
      WHERE oi.order_id IN (?)
@@ -51,7 +54,7 @@ async function attachItems(orders) {
 
 async function findOrderById(id) {
   const [rows] = await pool.query(
-    'SELECT id, user_id, status, total, payment_method, scheduled_for, created_at FROM orders WHERE id = ?',
+    'SELECT id, user_id, status, total, points_spent, payment_method, scheduled_for, created_at FROM orders WHERE id = ?',
     [id]
   );
   if (!rows[0]) return null;
@@ -61,7 +64,7 @@ async function findOrderById(id) {
 
 async function listOrdersByUser(userId, limit = 50) {
   const [rows] = await pool.query(
-    `SELECT id, user_id, status, total, payment_method, scheduled_for, created_at
+    `SELECT id, user_id, status, total, points_spent, payment_method, scheduled_for, created_at
      FROM orders WHERE user_id = ?
      ORDER BY created_at DESC, id DESC LIMIT ?`,
     [userId, limit]
@@ -70,8 +73,8 @@ async function listOrdersByUser(userId, limit = 50) {
 }
 
 // Changes only if still pending
-async function cancelIfPending(id) {
-  const [result] = await pool.query(
+async function cancelIfPending(id, db = pool) {
+  const [result] = await db.query(
     "UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'",
     [id]
   );
@@ -113,10 +116,9 @@ async function setPaymentMethod(id, method, db = pool) {
   await db.query('UPDATE orders SET payment_method = ? WHERE id = ?', [method, id]);
 }
 
-// Marks stale unpaid orders as expired. Returns how many changed.
-async function expireStalePending({ onlineBefore, counterBefore }, db = pool) {
-  const [result] = await db.query(
-    `UPDATE orders SET status = 'expired'
+async function findStalePending({ onlineBefore, counterBefore }, db = pool) {
+  const [rows] = await db.query(
+    `SELECT id, user_id, points_spent FROM orders
       WHERE status = 'pending'
         AND (
           (payment_method = 'counter' AND created_at < ?)
@@ -124,7 +126,15 @@ async function expireStalePending({ onlineBefore, counterBefore }, db = pool) {
         )`,
     [counterBefore, onlineBefore]
   );
-  return result.affectedRows;
+  return rows;
+}
+
+async function expireIfPending(id, db = pool) {
+  const [result] = await db.query(
+    "UPDATE orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+    [id]
+  );
+  return result.affectedRows === 1;
 }
 
 module.exports = {
@@ -138,5 +148,6 @@ module.exports = {
   markFulfilled,
   listScheduled,
   setPaymentMethod,
-  expireStalePending
+  findStalePending,
+  expireIfPending
 };

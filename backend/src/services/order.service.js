@@ -34,8 +34,13 @@ function parsePaymentMethod(value, scheduledFor) {
 
 // Checks the request shape and merges repeated items into one line each,
 // so [{id 1, qty 1}, {id 1, qty 2}] becomes id 1 with qty 3
-function parseLines(items) {
-  if (!Array.isArray(items) || items.length === 0) {
+// Checks the request shape and merges repeated items into one line each.
+function parseLines(items, { allowEmpty = false } = {}) {
+  if (items === undefined || items === null) items = [];
+  if (!Array.isArray(items)) {
+    throw httpError(400, 'Items must be a list.');
+  }
+  if (items.length === 0 && !allowEmpty) {
     throw httpError(400, 'Your order has no items.');
   }
   if (items.length > MAX_LINES) {
@@ -65,15 +70,18 @@ function parseLines(items) {
 }
 
 async function createOrder(user, body) {
-  const quantities = parseLines(body.items);
   const scheduledFor = body.scheduled_for ? Schedule.parsePickupTime(body.scheduled_for) : null;
   const paymentMethod = parsePaymentMethod(body.payment_method, scheduledFor);
 
-  // Any error undones the whole transaction
-  const orderId = await withTransaction(async (db) => {
-    const menuItems = await Order.findMenuItemsByIds([...quantities.keys()], db);
+  // "rewards" are dishes claimed with points. Both lists can be used together.
+  const rewardQty = parseLines(body.rewards, { allowEmpty: true });
+  const quantities = parseLines(body.items, { allowEmpty: rewardQty.size > 0 });
 
-    if (menuItems.length !== quantities.size) {
+  const orderId = await withTransaction(async (db) => {
+    const ids = [...new Set([...quantities.keys(), ...rewardQty.keys()])];
+    const menuItems = await Order.findMenuItemsByIds(ids, db);
+
+    if (menuItems.length !== ids.length) {
       throw httpError(400, 'Some items on your order no longer exist.');
     }
 
@@ -83,13 +91,35 @@ async function createOrder(user, body) {
       throw httpError(409, `Currently unavailable: ${names}.`);
     }
 
-    // Prices come from the database
-    const lines = menuItems.map((item) => ({
-      menu_item_id: item.id,
-      quantity: quantities.get(item.id),
-      unit_price: item.price,
-      points_each: item.points_reward,
-    }));
+    const byId = new Map(menuItems.map((item) => [item.id, item]));
+
+    const lines = [];
+    for (const [id, quantity] of quantities) {
+      const item = byId.get(id);
+      lines.push({
+        menu_item_id: id,
+        quantity,
+        unit_price: item.price,
+        points_each: item.points_reward,
+        points_cost_each: 0,
+      });
+    }
+
+    let pointsSpent = 0;
+    for (const [id, quantity] of rewardQty) {
+      const item = byId.get(id);
+      if (!item.points_cost) {
+        throw httpError(400, `${item.name} cannot be redeemed with points.`);
+      }
+      lines.push({
+        menu_item_id: id,
+        quantity,
+        unit_price: 0,
+        points_each: 0,
+        points_cost_each: item.points_cost,
+      });
+      pointsSpent += item.points_cost * quantity;
+    }
 
     // Add up in whole cents
     const totalCents = lines.reduce(
@@ -97,14 +127,21 @@ async function createOrder(user, body) {
       0
     );
 
+    if (totalCents === 0 && (scheduledFor || paymentMethod !== 'counter')) {
+      throw httpError(400, 'An order paid fully with points must be collected at the counter as soon as possible.');
+    }
+
     const id = await Order.createOrder(
-      { user_id: user.id, total: totalCents / 100, scheduled_for: scheduledFor },
+      { user_id: user.id, total: totalCents / 100, scheduled_for: scheduledFor, points_spent: pointsSpent },
       db
     );
     await Order.createOrderItems(id, lines, db);
     await Order.setPaymentMethod(id, paymentMethod, db);
 
-    // Counter orders get their QR straight away so staff can scan it at the counter.
+    if (pointsSpent > 0) {
+      await Points.spendForOrder(user.id, id, pointsSpent, db);
+    }
+
     if (paymentMethod === 'counter') {
       await QrToken.create(
         {
@@ -142,9 +179,11 @@ async function cancelOrder(user, id) {
     throw httpError(409, 'Only unpaid orders can be cancelled.');
   }
 
-  // The UPDATE re-checks "pending", in case the order got paid
-  const cancelled = await Order.cancelIfPending(id);
-  if (!cancelled) throw httpError(409, 'Only unpaid orders can be cancelled.');
+  await withTransaction(async (db) => {
+    const cancelled = await Order.cancelIfPending(id, db);
+    if (!cancelled) throw httpError(409, 'Only unpaid orders can be cancelled.');
+    await Points.refundForOrder(order, db);
+  });
 
   return Order.findOrderById(id);
 }
@@ -179,4 +218,19 @@ async function markPaid(orderId) {
   return updated;
 }
 
-module.exports = { createOrder, listMyOrders, getOrder, cancelOrder, markPaid };
+async function expireStale(cutoffs) {
+  const stale = await Order.findStalePending(cutoffs);
+  let count = 0;
+  for (const order of stale) {
+    const done = await withTransaction(async (db) => {
+      const expired = await Order.expireIfPending(order.id, db);
+      if (!expired) return false;
+      await Points.refundForOrder(order, db);
+      return true;
+    });
+    if (done) count += 1;
+  }
+  return count;
+}
+
+module.exports = { createOrder, listMyOrders, getOrder, cancelOrder, markPaid, expireStale };

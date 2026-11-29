@@ -16,6 +16,14 @@ function parsePointsReward(value) {
   }
   return p;
 }
+function parsePointsCost(value) {
+  if (value === null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) {
+    throw httpError(400, 'points_cost must be a whole number of at least 1, or null to turn redemption off.');
+  }
+  return n;
+}
 
 function parseName(value) {
   if (typeof value !== 'string' || value.trim() === '') {
@@ -47,11 +55,14 @@ async function createCategory({ name, sort_order = 0 }) {
   });
   return Menu.findCategoryById(id);
 }
+
 async function createItem(body) {
   const name = parseName(body.name);
   const price = parsePrice(body.price);
   const points_reward =
     body.points_reward === undefined ? 0 : parsePointsReward(body.points_reward);
+  const points_cost =
+    body.points_cost === undefined ? null : parsePointsCost(body.points_cost);
   await requireCategory(body.category_id);
 
   const id = await Menu.createItem({
@@ -60,6 +71,7 @@ async function createItem(body) {
     description: body.description || null,
     price,
     points_reward,
+    points_cost,
     image_url: body.image_url || null,
   });
 
@@ -79,6 +91,9 @@ async function updateItem(id, body) {
   if (body.points_reward !== undefined) {
     fields.points_reward = parsePointsReward(body.points_reward);
   }
+  if (body.points_cost !== undefined) {
+    fields.points_cost = parsePointsCost(body.points_cost);
+}
   if (body.description !== undefined) fields.description = body.description;
   if (body.image_url !== undefined) fields.image_url = body.image_url;
 
