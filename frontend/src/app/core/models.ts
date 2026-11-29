@@ -155,3 +155,12 @@ export interface AdminOrderDetail {
   customer: { id: number; name: string; email: string } | null;
   qr: { expires_at: string; redeemed_at: string | null } | null;
 }
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  points_balance: number;
+  created_at: string;
+}

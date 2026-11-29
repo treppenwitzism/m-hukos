@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { AdminOrderDetail, AdminOrdersPage, DashboardData, MenuItem, OrderStatus } from './models';
+import { AdminOrderDetail, AdminOrdersPage, AdminUser, DashboardData, MenuItem, OrderStatus, PointsSummary, Role } from './models';
 
 export interface ItemInput {
     category_id: number;
@@ -52,5 +52,27 @@ export class AdminService {
 
     getOrder(id: number) {
         return this.http.get<AdminOrderDetail>(`${this.base}/admin/orders/${id}`);
+    }
+
+    listUsers(opts: { q: string; role: Role | null }) {
+        let params = new HttpParams();
+        if (opts.q.trim()) params = params.set('q', opts.q.trim());
+        if (opts.role) params = params.set('role', opts.role);
+        return this.http.get<AdminUser[]>(`${this.base}/admin/users`, { params });
+    }
+
+    setRole(id: number, role: Role) {
+        return this.http.patch<AdminUser>(`${this.base}/admin/users/${id}/role`, { role });
+    }
+
+    userPoints(id: number) {
+        return this.http.get<PointsSummary>(`${this.base}/admin/users/${id}/points`);
+    }
+
+    adjustPoints(id: number, amount: number, reason: string) {
+        return this.http.post<{ id: number; points_balance: number }>(`${this.base}/admin/users/${id}/points`, {
+            amount,
+            reason,
+        });
     }
 }
