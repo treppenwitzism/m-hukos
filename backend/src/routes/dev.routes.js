@@ -1,6 +1,3 @@
-// TEMPORARY
-// Literally only here because PayMongo is under maintenance for some fucking reason
-// Replaced by the PayMongo webhook later
 const express = require('express');
 const orderService = require('../services/order.service');
 const parseId = require('../utils/parseId');

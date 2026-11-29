@@ -122,7 +122,7 @@ async function findStalePending({ onlineBefore, counterBefore }, db = pool) {
       WHERE status = 'pending'
         AND (
           (payment_method = 'counter' AND created_at < ?)
-          OR (COALESCE(payment_method, 'paymongo') <> 'counter' AND created_at < ?)
+          OR (COALESCE(payment_method, 'online') <> 'counter' AND created_at < ?)
         )`,
     [counterBefore, onlineBefore]
   );
@@ -137,6 +137,20 @@ async function expireIfPending(id, db = pool) {
   return result.affectedRows === 1;
 }
 
+async function setPaymentRequest(id, ref, url, db = pool) {
+  await db.query('UPDATE orders SET payment_ref = ?, payment_url = ? WHERE id = ?', [ref, url, id]);
+}
+
+async function findPaymentInfo(id, db = pool) {
+  const [rows] = await db.query('SELECT payment_ref, payment_url FROM orders WHERE id = ?', [id]);
+  return rows[0] || null;
+}
+
+async function findIdByPaymentRef(ref, db = pool) {
+  const [rows] = await db.query('SELECT id FROM orders WHERE payment_ref = ? LIMIT 1', [ref]);
+  return rows[0] ? rows[0].id : null;
+}
+
 module.exports = {
   findMenuItemsByIds,
   createOrder,
@@ -149,5 +163,8 @@ module.exports = {
   listScheduled,
   setPaymentMethod,
   findStalePending,
-  expireIfPending
+  expireIfPending,
+  setPaymentRequest,
+  findPaymentInfo,
+  findIdByPaymentRef,
 };
