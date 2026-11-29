@@ -12,7 +12,9 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
+  private tokenSignal = signal<string | null>(
+    localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY)
+  );
 
   readonly user = signal<User | null>(null);
   readonly isLoggedIn = computed(() => !!this.tokenSignal());
@@ -25,13 +27,13 @@ export class AuthService {
   register(body: { name: string; email: string; password: string }) {
     return this.http
       .post<AuthResponse>(`${environment.apiUrl}/auth/register`, body)
-      .pipe(tap((res) => this.setSession(res)));
+      .pipe(tap((res) => this.setSession(res, true)));
   }
 
-  login(body: { email: string; password: string }) {
+  login(body: { email: string; password: string }, remember = true) {
     return this.http
       .post<AuthResponse>(`${environment.apiUrl}/auth/login`, body)
-      .pipe(tap((res) => this.setSession(res)));
+      .pipe(tap((res) => this.setSession(res, remember)));
   }
 
   logout() {
@@ -54,14 +56,18 @@ export class AuthService {
     if (this.isLoggedIn()) this.logout();
   }
 
-  private setSession(res: AuthResponse) {
-    localStorage.setItem(TOKEN_KEY, res.token);
+  private setSession(res: AuthResponse, remember: boolean) {
+    const keep = remember ? localStorage : sessionStorage;
+    const other = remember ? sessionStorage : localStorage;
+    other.removeItem(TOKEN_KEY);
+    keep.setItem(TOKEN_KEY, res.token);
     this.tokenSignal.set(res.token);
     this.user.set(res.user);
   }
 
   private clearSession() {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     this.tokenSignal.set(null);
     this.user.set(null);
   }

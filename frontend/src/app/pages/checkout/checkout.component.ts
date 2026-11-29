@@ -119,37 +119,37 @@ import { environment } from '../../../environments/environment';
     styles: `
     .page { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 20px; }
-    .note { text-align: center; color: #5c6470; margin: 24px 0 0; }
-    .error { color: #b3261e; margin: 0; }
-    .hint { font-size: 12px; color: #5c6470; }
-    .hint.error { color: #b3261e; }
+    .note { text-align: center; color: var(--muted); margin: 24px 0 0; }
+    .error { color: var(--danger); margin: 0; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .hint.error { color: var(--danger); }
     .hint.center { text-align: center; }
     .lines { display: flex; flex-direction: column; gap: 8px; }
-    .line { display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid #d5d9e0; padding-bottom: 8px; }
-    .line.bad { background: #fdecea; }
+    .line { display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid var(--line); padding-bottom: 8px; }
+    .line.bad { background: var(--danger-tint); }
     .line-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
-    .warn { font-size: 12px; color: #b3261e; }
+    .warn { font-size: 12px; color: var(--danger); }
     .price { width: 72px; text-align: right; font-size: 15px; }
-    .stepper { display: flex; align-items: center; border: 1.5px solid #3d4450; border-radius: 8px; }
-    .stepper button { width: 44px; height: 44px; border: 0; background: #fff; font-size: 18px; cursor: pointer; border-radius: 8px; }
-    .stepper button:disabled { color: #c5cad3; cursor: default; }
+    .stepper { display: flex; align-items: center; border: 1.5px solid var(--line-strong); border-radius: 8px; }
+    .stepper button { width: 44px; height: 44px; border: 0; background: var(--surface); font-size: 18px; cursor: pointer; border-radius: 8px; }
+    .stepper button:disabled { color: var(--line); cursor: default; }
     .stepper span { min-width: 24px; text-align: center; font-weight: 600; }
-    .box { margin: 0; padding: 12px; border: 1.5px solid #3d4450; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .box { margin: 0; padding: 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
     legend { padding: 0 6px; font-weight: 600; font-size: 14px; }
     .radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
     .radio input { width: 20px; height: 20px; }
     .when { display: flex; gap: 8px; }
-    .when input, .when select { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid #3d4450;
-                                border-radius: 8px; font-size: 14px; background: #fff; }
+    .when input, .when select { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong);
+                                border-radius: 8px; font-size: 14px; background: var(--surface); }
     .totals { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
     .totals > div { display: flex; justify-content: space-between; }
-    .grand { font-size: 17px; font-weight: 700; border-top: 1.5px solid #3d4450; padding-top: 8px; }
-    .reward { font-size: 13px; color: #1a7f37; font-weight: 600; }
+    .grand { font-size: 17px; font-weight: 700; border-top: 1.5px solid var(--line-strong); padding-top: 8px; }
+    .reward { font-size: 13px; color: var(--success); font-weight: 600; }
     .actions { display: flex; flex-direction: column; gap: 8px; }
-    .primary { min-height: 52px; border: 0; border-radius: 8px; background: #2b5fd9; color: #fff; font-weight: 600;
+    .primary { min-height: 52px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600;
                font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
                text-decoration: none; }
-    .secondary { min-height: 48px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff; font-weight: 600;
+    .secondary { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-weight: 600;
                  font-size: 15px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
   `,

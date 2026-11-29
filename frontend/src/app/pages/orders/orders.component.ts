@@ -70,24 +70,24 @@ import { hasQr, itemsSummary, statusLabel } from '../../core/order-utils';
   styles: `
     .page { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     h1 { margin: 0; font-size: 20px; }
-    .note { text-align: center; color: #5c6470; margin: 24px 0 0; }
-    .error { color: #b3261e; margin: 0; }
-    .card { border: 1.5px solid #3d4450; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .card.off { background: #f4f5f7; border-color: #8a93a1; color: #5c6470; }
+    .note { text-align: center; color: var(--muted); margin: 24px 0 0; }
+    .error { color: var(--danger); margin: 0; }
+    .card { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card.off { background: var(--bg-soft); border-color: var(--line-soft); color: var(--muted); }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .title { color: inherit; text-decoration: none; font-size: 15px; }
-    .meta { font-size: 13px; color: #5c6470; }
+    .meta { font-size: 13px; color: var(--muted); }
     .items { font-size: 14px; }
     .bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .btn { min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 14px; cursor: pointer;
            display: inline-flex; align-items: center; text-decoration: none; }
-    .primary-sm { border: 0; background: #2b5fd9; color: #fff; font-weight: 600; }
-    .secondary-sm { border: 1.5px solid #3d4450; background: #fff; color: #1f2328; }
+    .primary-sm { border: 0; background: var(--brand); color: var(--on-brand); font-weight: 600; }
+    .secondary-sm { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
     .btn:disabled { opacity: 0.5; cursor: default; }
-    .primary { min-height: 52px; border-radius: 8px; background: #2b5fd9; color: #fff; font-weight: 600;
+    .primary { min-height: 52px; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600;
                display: flex; align-items: center; justify-content: center; text-decoration: none; }
-    .secondary { min-height: 48px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff; cursor: pointer; }
+    .secondary { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); cursor: pointer; }
   `,
 })
 export class OrdersComponent {

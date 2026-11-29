@@ -128,31 +128,31 @@ function extractToken(text: string): string | null {
     .scanner { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
     .output { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 20px; }
-    .camera { position: relative; min-height: 320px; border: 1.5px dashed #8a93a1; border-radius: 8px; background: #e4e7ec;
+    .camera { position: relative; min-height: 320px; border: 1.5px dashed var(--line-soft); border-radius: 8px; background: var(--bg-sunken);
               display: flex; align-items: center; justify-content: center; overflow: hidden; }
     video { width: 100%; max-height: 420px; object-fit: cover; }
     video.off { display: none; }
-    .camera-off { font-size: 14px; color: #5c6470; }
-    .help { margin: 0; font-size: 14px; line-height: 1.5; color: #5c6470; }
+    .camera-off { font-size: 14px; color: var(--muted); }
+    .help { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
     .manual { display: flex; gap: 8px; }
-    .manual input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1.5px solid #3d4450; border-radius: 8px; font-size: 14px; }
-    .primary { min-height: 48px; border: 0; border-radius: 8px; background: #2b5fd9; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-    .secondary { min-height: 44px; padding: 0 16px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .note { color: #5c6470; margin: 0; }
-    .error { color: #b3261e; margin: 0; font-size: 14px; }
-    .banner { border: 1.5px dashed #3d4450; border-radius: 8px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
-    .banner.ok { border-style: solid; border-color: #1a7f37; background: #e6f4ea; color: #1a7f37; }
-    .banner.bad { background: #fdecea; border-color: #b3261e; color: #b3261e; }
-    .card { border: 1.5px solid #3d4450; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .manual input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; font-size: 14px; }
+    .primary { min-height: 48px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 15px; cursor: pointer; }
+    .secondary { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; }
+    .note { color: var(--muted); margin: 0; }
+    .error { color: var(--danger); margin: 0; font-size: 14px; }
+    .banner { border: 1.5px dashed var(--line-strong); border-radius: 8px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+    .banner.ok { border-style: solid; border-color: var(--success); background: var(--success-tint); color: var(--success); }
+    .banner.bad { background: var(--danger-tint); border-color: var(--danger); color: var(--danger); }
+    .card { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .big { font-size: 18px; }
-    .pill { padding: 6px 12px; border: 1.5px solid #3d4450; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .pill { padding: 6px 12px; border: 1.5px solid var(--line-strong); border-radius: 999px; font-size: 13px; font-weight: 600; }
     .rows, .lines { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
     .rows > div, .lines > div { display: flex; justify-content: space-between; gap: 12px; }
-    .rows span { color: #5c6470; }
-    .lines { border-top: 1.5px solid #d5d9e0; padding-top: 12px; font-size: 15px; }
-    .lines .total { font-weight: 700; border-top: 1.5px solid #3d4450; padding-top: 8px; }
-    .confirm { min-height: 56px; border: 0; border-radius: 8px; background: #2b5fd9; color: #fff; font-weight: 600; font-size: 17px; cursor: pointer; }
+    .rows span { color: var(--muted); }
+    .lines { border-top: 1.5px solid var(--line); padding-top: 12px; font-size: 15px; }
+    .lines .total { font-weight: 700; border-top: 1.5px solid var(--line-strong); padding-top: 8px; }
+    .confirm { min-height: 56px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 17px; cursor: pointer; }
     .confirm:disabled { opacity: 0.6; cursor: default; }
   `,
 })

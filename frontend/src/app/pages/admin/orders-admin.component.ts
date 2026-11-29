@@ -155,38 +155,38 @@ const PAGE_SIZE = 20;
     h1 { margin: 0; font-size: 24px; }
     .filters { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chips button { min-height: 44px; padding: 0 16px; border: 1.5px solid #3d4450; border-radius: 999px;
-                    background: #fff; font-size: 14px; cursor: pointer; }
-    .chips button.active { background: #1f2328; border-color: #1f2328; color: #fff; font-weight: 600; }
+    .chips button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 999px;
+                    background: var(--surface); font-size: 14px; cursor: pointer; }
+    .chips button.active { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
     .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
     .check input { width: 20px; height: 20px; }
-    .error { color: #b3261e; margin: 0; }
+    .error { color: var(--danger); margin: 0; }
     .cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-    .table-wrap { flex: 2 1 560px; min-width: 0; border: 1.5px solid #3d4450; border-radius: 8px; padding: 8px 16px; }
+    .table-wrap { flex: 2 1 560px; min-width: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 8px 16px; }
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { text-align: left; color: #5c6470; font-size: 13px; padding: 8px; border-bottom: 1.5px solid #3d4450; font-weight: 600; white-space: nowrap; }
-    td { padding: 10px 8px; border-bottom: 1.5px solid #d5d9e0; white-space: nowrap; }
+    th { text-align: left; color: var(--muted); font-size: 13px; padding: 8px; border-bottom: 1.5px solid var(--line-strong); font-weight: 600; white-space: nowrap; }
+    td { padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
     tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #f4f5f7; }
-    tr.selected { background: #e8eefc; }
+    tbody tr:hover { background: var(--bg-soft); }
+    tr.selected { background: var(--brand-tint); }
     tr:last-child td { border-bottom: 0; }
     .right { text-align: right; }
-    .link { background: none; border: 0; padding: 0; color: #2b5fd9; font-size: 14px; text-decoration: underline; cursor: pointer; }
-    .empty { color: #5c6470; text-align: center; padding: 16px 0; margin: 0; font-size: 14px; }
+    .link { background: none; border: 0; padding: 0; color: var(--brand-text); font-size: 14px; text-decoration: underline; cursor: pointer; }
+    .empty { color: var(--muted); text-align: center; padding: 16px 0; margin: 0; font-size: 14px; }
     .pager { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
-             padding: 12px 0 4px; font-size: 13px; color: #5c6470; }
+             padding: 12px 0 4px; font-size: 13px; color: var(--muted); }
     .pager div { display: flex; gap: 8px; }
-    .panel { flex: 1 1 300px; min-width: 0; border: 1.5px solid #3d4450; border-radius: 8px; padding: 16px;
+    .panel { flex: 1 1 300px; min-width: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px;
              display: flex; flex-direction: column; gap: 12px; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; }
     .big { font-size: 18px; }
     .rows, .lines { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
     .rows > div, .lines > div { display: flex; justify-content: space-between; gap: 12px; }
-    .rows span { color: #5c6470; }
-    .lines { border-top: 1.5px solid #d5d9e0; padding-top: 12px; font-size: 15px; }
-    .lines .total { font-weight: 700; border-top: 1.5px solid #3d4450; padding-top: 8px; }
-    .secondary { min-height: 44px; padding: 0 16px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; }
+    .rows span { color: var(--muted); }
+    .lines { border-top: 1.5px solid var(--line); padding-top: 12px; font-size: 15px; }
+    .lines .total { font-weight: 700; border-top: 1.5px solid var(--line-strong); padding-top: 8px; }
+    .secondary { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
   `,
 })
