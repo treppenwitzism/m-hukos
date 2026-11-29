@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MenuService } from '../../core/menu.service';
 import { CartService, MAX_QUANTITY } from '../../core/cart.service';
@@ -9,10 +9,28 @@ import { CartPanelComponent } from './cart-panel.component';
 
 @Component({
   selector: 'app-menu',
-  imports: [CurrencyPipe, RouterLink, CartPanelComponent],
+  imports: [CurrencyPipe, RouterLink, CartPanelComponent, NgTemplateOutlet],
   host: { class: 'wide', '(document:keydown.escape)': 'sheetOpen.set(false)' },
   template: `
     <div class="page">
+      <ng-template #buy let-item>
+        @if (item.is_available) {
+          @if (cart.quantityOf(item.id) === 0) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="cart.add(item)">Add</button>
+          } @else {
+            <div class="stepper">
+              <button type="button" [attr.aria-label]="'Remove one ' + item.name"
+                      (click)="cart.setQuantity(item.id, cart.quantityOf(item.id) - 1)">−</button>
+              <span aria-live="polite">{{ cart.quantityOf(item.id) }}</span>
+              <button type="button" [attr.aria-label]="'Add one ' + item.name"
+                      [disabled]="cart.quantityOf(item.id) >= maxQuantity"
+                      (click)="cart.add(item)">+</button>
+            </div>
+          }
+        } @else {
+          <span class="soldout">Unavailable</span>
+        }
+      </ng-template>
       <section class="hero">
         <span class="eyebrow">Order ahead · Skip the wait</span>
         <h1>Satisfy every craving.</h1>
@@ -21,6 +39,35 @@ import { CartPanelComponent } from './cart-panel.component';
 
       <div class="layout">
         <section class="browse">
+                  @if (featured().length > 0 && !search().trim() && selectedCategory() === null) {
+            <section class="featured" aria-label="Featured dishes">
+              <h2 class="section-title"><span class="star">★</span> Featured</h2>
+              <div class="featured-grid">
+                @for (item of featured(); track item.id) {
+                  <article class="promo">
+                    <div class="promo-body">
+                      <span class="tag">★ Featured</span>
+                      <a class="promo-name" [routerLink]="['/item', item.id]">{{ item.name }}</a>
+                      @if (item.description) {
+                        <span class="promo-desc">{{ item.description }}</span>
+                      }
+                      <div class="promo-row">
+                        <strong class="promo-price">{{ item.price | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</strong>
+                        <ng-container *ngTemplateOutlet="buy; context: { $implicit: item }" />
+                      </div>
+                    </div>
+                    <a class="promo-photo" [routerLink]="['/item', item.id]" [attr.aria-label]="'View ' + item.name">
+                      @if (item.image_url) {
+                        <img [src]="item.image_url" [alt]="item.name" />
+                      } @else {
+                        <span>No photo yet</span>
+                      }
+                    </a>
+                  </article>
+                }
+              </div>
+            </section>
+          }
           <input class="search" type="search" placeholder="Search the menu" aria-label="Search the menu"
                  [value]="search()" (input)="onSearch($event)" />
 
@@ -63,23 +110,10 @@ import { CartPanelComponent } from './cart-panel.component';
                       <span class="meta">★ {{ item.avg_rating }} ({{ item.review_count }})</span>
                     }
                     <div class="row">
+                      <div class="row">
                       <strong class="price">{{ item.price | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</strong>
-                      @if (item.is_available) {
-                        @if (cart.quantityOf(item.id) === 0) {
-                          <button type="button" class="btn btn-primary btn-sm" (click)="cart.add(item)">Add</button>
-                        } @else {
-                          <div class="stepper">
-                            <button type="button" [attr.aria-label]="'Remove one ' + item.name"
-                                    (click)="cart.setQuantity(item.id, cart.quantityOf(item.id) - 1)">−</button>
-                            <span aria-live="polite">{{ cart.quantityOf(item.id) }}</span>
-                            <button type="button" [attr.aria-label]="'Add one ' + item.name"
-                                    [disabled]="cart.quantityOf(item.id) >= maxQuantity"
-                                    (click)="cart.add(item)">+</button>
-                          </div>
-                        }
-                      } @else {
-                        <span class="soldout">Unavailable</span>
-                      }
+                      <ng-container *ngTemplateOutlet="buy; context: { $implicit: item }" />
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -203,18 +237,43 @@ import { CartPanelComponent } from './cart-panel.component';
                color: var(--muted); cursor: pointer; }
     }
 
-    /* The bottom navigation is showing, so lift the cart bar above it */
+    .featured { display: flex; flex-direction: column; gap: 12px; }
+    .section-title { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .section-title .star { color: var(--brand); }
+    .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    .promo { display: flex; min-height: 190px; overflow: hidden; border-radius: 20px; border: 2px solid var(--ink);
+             background: var(--brand); color: var(--on-brand); box-shadow: 0 5px 0 var(--ink); }
+    .promo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 16px 20px; }
+    .tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff;
+           font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .promo-name { font-family: var(--font-head); font-weight: 800; font-size: 20px; line-height: 1.15;
+                  color: var(--on-brand); text-decoration: none; }
+    .promo-desc { font-size: 13px; line-height: 1.4; color: rgba(20, 20, 20, 0.8); display: -webkit-box;
+                  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .promo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .promo-price { font-family: var(--font-head); font-weight: 800; font-size: 22px; }
+    .promo-photo { position: relative; flex: 0 0 42%; display: flex; align-items: center; justify-content: center;
+                   background: repeating-linear-gradient(135deg, var(--cream) 0 14px, var(--brand-tint) 14px 28px);
+                   color: var(--brand-text); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .promo-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .promo .btn-primary { background: var(--ink); color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
+    .promo .btn-primary:hover { background: #000; }
+    .promo .stepper { background: #fff; }
+
     @media (max-width: 900px) {
       .cartbar { bottom: calc(76px + env(safe-area-inset-bottom)); }
     }
 
-    /* Phones: dish cards become compact rows */
     @media (max-width: 600px) {
       .grid { grid-template-columns: 1fr; gap: 12px; }
       .dish { flex-direction: row; }
       .photo { width: 112px; min-height: 112px; aspect-ratio: auto; flex: none; }
       .reward { top: 6px; left: 6px; padding: 3px 8px; font-size: 11px; }
       .info { padding: 12px; }
+      .promo { min-height: 160px; }
+      .promo-photo { flex-basis: 34%; }
+      .promo-name { font-size: 17px; }
     }
   `,
 })
@@ -232,6 +291,9 @@ export class MenuComponent {
   search = signal('');
 
   chips = computed(() => this.categories().filter((c) => c.items.length > 0));
+  featured = computed(() =>
+    this.categories().flatMap((c) => c.items).filter((i) => i.is_promoted && i.is_available)
+  );
 
   items = computed(() => {
     const q = this.search().trim().toLowerCase();
@@ -267,7 +329,7 @@ export class MenuComponent {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-    onSheetClick(event: Event) {
+  onSheetClick(event: Event) {
     if ((event.target as HTMLElement).closest('a')) this.sheetOpen.set(false);
   }
 

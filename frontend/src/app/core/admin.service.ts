@@ -10,6 +10,8 @@ export interface ItemInput {
     price: number;
     image_url: string | null;
     points_reward: number;
+    points_cost: number | null;
+    is_promoted: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -76,15 +78,15 @@ export class AdminService {
         });
     }
 
-      listReviews() {
-    return this.http.get<AdminReview[]>(`${this.base}/admin/reviews`);
-  }
+    listReviews() {
+        return this.http.get<AdminReview[]>(`${this.base}/admin/reviews`);
+    }
 
-  setReviewStatus(id: number, status: 'visible' | 'hidden') {
-    return this.http.patch<{ id: number; status: 'visible' | 'hidden' }>(
-      `${this.base}/admin/reviews/${id}/status`,
-      { status }
-    );
-  }
+    setReviewStatus(id: number, status: 'visible' | 'hidden') {
+        return this.http.patch<{ id: number; status: 'visible' | 'hidden' }>(
+            `${this.base}/admin/reviews/${id}/status`,
+            { status }
+        );
+    }
 
 }

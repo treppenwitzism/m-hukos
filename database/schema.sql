@@ -140,3 +140,6 @@ ALTER TABLE order_items
 
 ALTER TABLE orders
   ADD COLUMN points_spent INT UNSIGNED NOT NULL DEFAULT 0 AFTER points_earned;
+
+ALTER TABLE menu_items
+  ADD COLUMN is_promoted TINYINT(1) NOT NULL DEFAULT 0 AFTER is_available;

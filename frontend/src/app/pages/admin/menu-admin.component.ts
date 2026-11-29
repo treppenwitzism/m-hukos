@@ -44,7 +44,7 @@ import { errorMessage } from '../../core/http-error';
               <table>
                 <thead>
                   <tr>
-                    <th>Item</th><th>Category</th><th>Price</th><th>Points</th><th>Available</th><th>Actions</th>
+                    <th>Item</th><th>Category</th><th>Price</th><th>Earns</th><th>Redeem</th><th>Promoted</th><th>Available</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -67,6 +67,14 @@ import { errorMessage } from '../../core/http-error';
                                [disabled]="busy()" (change)="changePrice(row.item, priceInput)" />
                       </td>
                       <td>{{ row.item.points_reward > 0 ? '+' + row.item.points_reward : '–' }}</td>
+                                            <td>{{ row.item.points_cost ? row.item.points_cost + ' pts' : '–' }}</td>
+                      <td>
+                        <label class="switch">
+                          <input type="checkbox" role="switch" [checked]="row.item.is_promoted" [disabled]="busy()"
+                                 (change)="togglePromoted(row.item, $any($event.target).checked)" />
+                          {{ row.item.is_promoted ? 'Yes' : 'No' }}
+                        </label>
+                      </td>
                       <td>
                         <label class="switch">
                           <input type="checkbox" role="switch" [checked]="row.item.is_available" [disabled]="busy()"
@@ -80,7 +88,7 @@ import { errorMessage } from '../../core/http-error';
                       </td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="6" class="empty">No dishes here yet.</td></tr>
+                    <tr><td colspan="8" class="empty">No dishes here yet.</td></tr>
                   }
                 </tbody>
               </table>
@@ -121,6 +129,20 @@ import { errorMessage } from '../../core/http-error';
                 <label>Points reward (per dish, 0 for none)
                   <input type="number" min="0" step="1" [value]="fPoints()" (input)="fPoints.set($any($event.target).value)" />
                 </label>
+                  <label class="check">
+                  <input type="checkbox" [checked]="fRedeemable()" (change)="fRedeemable.set($any($event.target).checked)" />
+                  Can be redeemed with points
+                </label>
+                @if (fRedeemable()) {
+                  <label>Points needed to redeem
+                    <input type="number" min="1" step="1" [value]="fCost()" (input)="fCost.set($any($event.target).value)" />
+                  </label>
+                }
+                <label class="check">
+                  <input type="checkbox" [checked]="fPromoted()" (change)="fPromoted.set($any($event.target).checked)" />
+                  Feature this dish at the top of the menu
+                </label>
+                
                 <label>Description
                   <textarea rows="3" [value]="fDescription()" (input)="fDescription.set($any($event.target).value)"></textarea>
                 </label>
@@ -179,6 +201,8 @@ import { errorMessage } from '../../core/http-error';
     .primary { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 14px; cursor: pointer; }
     .secondary { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-size: 14px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
+    .check { flex-direction: row; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); cursor: pointer; }
+    .check input { width: 20px; height: 20px; padding: 0; }
   `,
 })
 export class AdminMenuComponent {
@@ -202,6 +226,9 @@ export class AdminMenuComponent {
   fPoints = signal('0');
   fDescription = signal('');
   fImage = signal('');
+  fRedeemable = signal(false);
+  fCost = signal('');
+  fPromoted = signal(false);
 
   rows = computed(() => {
     const sel = this.selected();
@@ -244,7 +271,7 @@ export class AdminMenuComponent {
         const text = errorMessage(err);
         if (this.panel()) this.formError.set(text);
         else this.error.set(text);
-        this.reload(); 
+        this.reload();
       },
     });
   }
@@ -264,6 +291,13 @@ export class AdminMenuComponent {
     this.run(
       this.admin.setAvailability(item.id, available),
       `${item.name} is now ${available ? 'available' : 'unavailable'}.`
+    );
+  }
+
+  togglePromoted(item: MenuItem, promoted: boolean) {
+    this.run(
+      this.admin.updateItem(item.id, { is_promoted: promoted }),
+      promoted ? `${item.name} is now featured at the top of the menu.` : `${item.name} is no longer featured.`
     );
   }
 
@@ -294,6 +328,9 @@ export class AdminMenuComponent {
     this.fPoints.set(String(item.points_reward ?? 0));
     this.fDescription.set(item.description ?? '');
     this.fImage.set(item.image_url ?? '');
+    this.fRedeemable.set(!!item.points_cost);
+    this.fCost.set(item.points_cost ? String(item.points_cost) : '');
+    this.fPromoted.set(!!item.is_promoted);
     this.panel.set('edit');
   }
 
@@ -316,6 +353,9 @@ export class AdminMenuComponent {
     this.fPoints.set('0');
     this.fDescription.set('');
     this.fImage.set('');
+    this.fRedeemable.set(false);
+    this.fCost.set('');
+    this.fPromoted.set(false);
   }
 
   saveCategory() {
@@ -324,7 +364,7 @@ export class AdminMenuComponent {
       this.formError.set('Please enter a name.');
       return;
     }
-    const next = Math.max(0, ...this.categories().map((c) => c.sort_order)) + 1; 
+    const next = Math.max(0, ...this.categories().map((c) => c.sort_order)) + 1;
     this.run(this.admin.createCategory({ name, sort_order: next }), `Category "${name}" added.`, () =>
       this.closePanel()
     );
@@ -345,6 +385,12 @@ export class AdminMenuComponent {
       return this.formError.set('Points reward must be a whole number, 0 or higher.');
     }
 
+    const redeemable = this.fRedeemable();
+    const cost = Number(this.fCost());
+    if (redeemable && (!Number.isInteger(cost) || cost < 1)) {
+      return this.formError.set('Points needed must be a whole number, 1 or higher.');
+    }
+
     const body: ItemInput = {
       category_id: category,
       name,
@@ -352,6 +398,8 @@ export class AdminMenuComponent {
       price,
       image_url: this.fImage().trim() || null,
       points_reward: points,
+      points_cost: redeemable ? cost : null,
+      is_promoted: this.fPromoted(),
     };
 
     const request =
