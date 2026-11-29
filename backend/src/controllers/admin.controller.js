@@ -1,5 +1,6 @@
 const Admin = require('../services/admin.service');
 const parseId = require('../utils/parseId');
+const Points = require('../services/points.service');
 
 async function listUsers(req, res) {
   res.json(await Admin.listUsers(req.query));
@@ -22,4 +23,8 @@ async function getOrder(req, res) {
   res.json(await Admin.getOrder(parseId(req.params.id)));
 }
 
-module.exports = { listUsers, setRole, listOrders, dashboard, getOrder };
+async function getUserPoints(req, res) {
+  res.json(await Points.getMyPoints(parseId(req.params.id)));
+}
+
+module.exports = { listUsers, setRole, listOrders, dashboard, getOrder, getUserPoints };
