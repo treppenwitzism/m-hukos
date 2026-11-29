@@ -116,7 +116,14 @@ export class CustomerLayoutComponent {
   constructor() {
     effect(() => {
       const loggedIn = this.auth.isLoggedIn();
-      untracked(() => (loggedIn ? this.points.refresh() : this.points.reset()));
+      untracked(() => {
+        if (loggedIn) {
+          this.points.refresh();
+        } else {
+          this.points.reset();
+          this.cart.clearRewards();
+        }
+      });
     });
   }
 }

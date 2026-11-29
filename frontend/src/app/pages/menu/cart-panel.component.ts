@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { CartLine } from '../../core/cart.service';
 import { CartService, MAX_QUANTITY } from '../../core/cart.service';
+import { PointsService } from '../../core/points.service';
 
 @Component({
   selector: 'app-cart-panel',
@@ -18,7 +19,7 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
         }
       </div>
 
-      @if (cart.lines().length === 0) {
+      @if (cart.isEmpty()) {
         <div class="empty">
           <strong>Your cart is empty</strong>
           <span>Add a dish from the menu and it will show up here.</span>
@@ -55,11 +56,54 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
           }
         </ul>
 
+        @if (cart.rewards().length > 0) {
+          <div class="rewards">
+            <h3>Rewards</h3>
+            <ul class="lines">
+              @for (r of cart.rewards(); track r.id) {
+                <li>
+                  <div class="thumb">
+                    @if (r.image_url) {
+                      <img [src]="r.image_url" [alt]="r.name" />
+                    }
+                  </div>
+                  <div class="body">
+                    <div class="top">
+                      <a [routerLink]="['/item', r.id]" class="name">{{ r.name }}</a>
+                      <button type="button" class="remove" [attr.aria-label]="'Remove ' + r.name"
+                              (click)="cart.removeReward(r.id)">×</button>
+                    </div>
+                    <span class="unit free">Free · {{ r.points_cost }} pts each</span>
+                    <div class="bottom">
+                      <div class="stepper">
+                        <button type="button" [attr.aria-label]="'Remove one ' + r.name"
+                                (click)="cart.setRewardQuantity(r.id, r.quantity - 1)">−</button>
+                        <span aria-live="polite">{{ r.quantity }}</span>
+                        <button type="button" [attr.aria-label]="'Add one ' + r.name"
+                                [disabled]="r.quantity >= maxQuantity || remaining() < r.points_cost"
+                                (click)="cart.setRewardQuantity(r.id, r.quantity + 1)">+</button>
+                      </div>
+                      <strong>{{ r.points_cost * r.quantity }} pts</strong>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
         <div class="totals">
           <div class="row">
             <span>Subtotal</span>
             <strong>{{ cart.subtotal() | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</strong>
           </div>
+          @if (cart.pointsSpent() > 0) {
+            <div class="row small"><span>Points used</span><strong>{{ cart.pointsSpent() }} pts</strong></div>
+            <div class="row small"><span>Points left</span><strong>{{ remaining() }} pts</strong></div>
+          @if (remaining() < 0) {
+             <div class="warn">Not enough points. Remove a reward to continue.</div>
+            }
+          }
           @if (earn() > 0) {
             <div class="earn">
               @if (auth.isLoggedIn()) {
@@ -72,7 +116,13 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
           }
         </div>
 
-        <p class="note">Pickup only. You choose how to pay at checkout.</p>
+        <p class="note">
+          @if (cart.lines().length === 0) {
+            Free order: collect it at the counter, nothing to pay.
+          } @else {
+            Pickup only. You choose how to pay at checkout.
+          }
+        </p>
 
         <a routerLink="/checkout" class="btn btn-primary go">Review order</a>
         <button type="button" class="clear" (click)="cart.clear()">Clear cart</button>
@@ -130,6 +180,12 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
     .go { min-height: 52px; font-size: 15px; }
     .clear { align-self: center; background: none; border: 0; min-height: 36px; font: 600 13px var(--font-body);
              color: var(--muted); text-decoration: underline; cursor: pointer; }
+
+    .rewards h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-text); }
+    .free { color: var(--brand-text); font-weight: 600; }
+    .row.small { font-size: 13px; color: var(--muted); }
+    .row.small strong { font-size: 15px; color: var(--ink); }
+    .warn { padding: 10px 14px; border-radius: 12px; background: var(--danger-tint); color: var(--danger); font-size: 13px; }
   `,
 })
 export class CartPanelComponent {
@@ -137,6 +193,8 @@ export class CartPanelComponent {
   auth = inject(AuthService);
   maxQuantity = MAX_QUANTITY;
   sheet = input(false);
+  points = inject(PointsService);
+  remaining = computed(() => (this.points.balance() ?? 0) - this.cart.pointsSpent());
 
   earn = computed(() => this.cart.lines().reduce((n, l) => n + l.points_reward * l.quantity, 0));
 

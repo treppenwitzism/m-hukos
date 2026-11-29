@@ -71,6 +71,9 @@ import { PointsService } from '../../core/points.service';
           @if (o.points_earned) {
             <div><span>Points earned</span><strong>+{{ o.points_earned }}</strong></div>
           }
+          @if (o.points_spent) {
+            <div><span>Points used</span><strong>−{{ o.points_spent }}</strong></div>
+          }
         </section>
 
         <details class="summary" open>
@@ -79,7 +82,13 @@ import { PointsService } from '../../core/points.service';
             @for (i of o.items; track i.id) {
               <div class="line">
                 <span>{{ i.quantity }} × {{ i.name }}</span>
-                <span>{{ i.line_total | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</span>
+                <span>
+                  @if (i.points_cost_each) {
+                    Free · {{ i.points_cost_each * i.quantity }} pts
+                  } @else {
+                    {{ i.line_total | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}
+                  }
+                </span>
                 @if (o.status === 'fulfilled') {
                   <a [routerLink]="['/item', i.menu_item_id]" class="review">Review</a>
                 }
