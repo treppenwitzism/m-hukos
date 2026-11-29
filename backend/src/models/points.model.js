@@ -52,7 +52,7 @@ async function sumOrderPoints(orderId, db = pool) {
 
 async function orderAlreadyAwarded(orderId, db = pool) {
   const [rows] = await db.query(
-    'SELECT 1 FROM points_transactions WHERE order_id = ? AND amount > 0 LIMIT 1',
+    "SELECT 1 FROM points_transactions WHERE order_id = ? AND amount > 0 AND reason LIKE 'Earned%' LIMIT 1",
     [orderId]
   );
   return rows.length > 0;

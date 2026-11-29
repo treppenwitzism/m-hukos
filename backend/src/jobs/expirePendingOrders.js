@@ -1,11 +1,11 @@
 const cron = require('node-cron');
-const Order = require('../models/order.model');
 const cfg = require('../config/ordering');
+const OrderService = require('../services/order.service');
 
 async function run() {
   try {
     const now = Date.now();
-    const expired = await Order.expireStalePending({
+    const expired = await OrderService.expireStale({
       onlineBefore: new Date(now - cfg.pendingOnlineMinutes * 60 * 1000),
       counterBefore: new Date(now - cfg.pendingCounterHours * 60 * 60 * 1000),
     });

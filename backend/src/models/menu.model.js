@@ -3,14 +3,14 @@ const { pool } = require('../config/db');
 const toItem = (row) => ({ ...row, is_available: Boolean(row.is_available) });
 
 // The only columns an admin may edit.
-const EDITABLE = ['category_id', 'name', 'description', 'price', 'image_url', 'points_reward'];
+const EDITABLE = ['category_id', 'name', 'description', 'price', 'image_url', 'points_reward', 'points_cost'];
 
 async function listCategoriesWithItems() {
   const [categories] = await pool.query(
     'SELECT id, name, sort_order FROM categories ORDER BY sort_order, id'
   );
   const [items] = await pool.query(
-    `SELECT id, category_id, name, description, price, image_url, is_available, points_reward,
+    `SELECT id, category_id, name, description, price, image_url, is_available, points_reward, points_cost,
           (SELECT ROUND(AVG(r.rating), 1) FROM reviews r
             WHERE r.menu_item_id = menu_items.id AND r.status = 'visible') AS avg_rating,
           (SELECT COUNT(*) FROM reviews r
@@ -25,7 +25,7 @@ async function listCategoriesWithItems() {
 
 async function findItemById(id) {
   const [rows] = await pool.query(
-    `SELECT id, category_id, name, description, price, image_url, is_available, points_reward
+    `SELECT id, category_id, name, description, price, image_url, is_available, points_reward, points_cost
      FROM menu_items WHERE id = ? AND is_deleted = 0`,
     [id]
   );
@@ -48,10 +48,10 @@ async function createCategory({ name, sort_order }) {
   return result.insertId;
 }
 
-async function createItem({ category_id, name, description, price, image_url, points_reward }) {
+async function createItem({ category_id, name, description, price, image_url, points_reward, points_cost }) {
   const [result] = await pool.query(
-    'INSERT INTO menu_items (category_id, name, description, price, image_url, points_reward) VALUES (?, ?, ?, ?, ?, ?)',
-    [category_id, name, description, price, image_url, points_reward]
+    'INSERT INTO menu_items (category_id, name, description, price, image_url, points_reward, points_cost) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [category_id, name, description, price, image_url, points_reward, points_cost]
   );
   return result.insertId;
 }

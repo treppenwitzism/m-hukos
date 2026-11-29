@@ -48,4 +48,25 @@ async function adjust(userId, amount, reason) {
   });
 }
 
-module.exports = { awardForOrder, getMyPoints, adjust };
+async function spendForOrder(userId, orderId, points, db) {
+  const ok = await Points.changeBalance(userId, -points, db);
+  if (!ok) throw httpError(400, 'You do not have enough points for those rewards.');
+  await Points.addLedgerEntry(
+    { user_id: userId, order_id: orderId, amount: -points, reason: `Redeemed on order #${orderId}` },
+    db
+  );
+}
+
+async function refundForOrder(order, db) {
+  const spent = Number(order.points_spent || 0);
+  if (spent <= 0) return 0;
+  await Points.changeBalance(order.user_id, spent, db);
+  await Points.addLedgerEntry(
+    { user_id: order.user_id, order_id: order.id, amount: spent,
+      reason: `Points returned: order #${order.id} was not completed` },
+    db
+  );
+  return spent;
+}
+
+module.exports = { awardForOrder, getMyPoints, adjust, spendForOrder, refundForOrder };
