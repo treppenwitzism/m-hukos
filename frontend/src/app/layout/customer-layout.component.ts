@@ -97,6 +97,13 @@ import { RESTAURANT_NAME, RESTAURANT_TAGLINE } from '../core/app-info';
       .bottom a.active { color: var(--ink); font-weight: 700; }
     }
     @media (max-width: 480px) { .brand-text small { display: none; } }
+
+    @media (max-width: 600px) {
+      .bar { gap: 8px; padding: 0 12px; }
+      .chip { padding: 0 10px; }
+      .link { display: none; } 
+    }
+    @media (max-width: 420px) { .brand-text { display: none; } }
   `,
 })
 export class CustomerLayoutComponent {

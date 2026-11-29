@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -7,6 +7,7 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
 
 @Component({
   selector: 'app-cart-panel',
+  host: { '[class.in-sheet]': 'sheet()' },
   imports: [CurrencyPipe, RouterLink],
   template: `
     <aside class="panel" aria-label="Your order">
@@ -80,7 +81,10 @@ import { CartService, MAX_QUANTITY } from '../../core/cart.service';
   `,
   styles: `
     :host { display: block; position: sticky; top: 96px; align-self: start; }
-    @media (max-width: 999px) { :host { display: none; } }
+    @media (max-width: 999px) { :host(:not(.in-sheet)) { display: none; } }
+    :host(.in-sheet) { position: static; }
+    :host(.in-sheet) .panel { border: 0; border-radius: 0; padding: 4px 20px 24px; }
+    :host(.in-sheet) .lines { max-height: 40vh; }
 
     .panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-card);
              padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -132,6 +136,7 @@ export class CartPanelComponent {
   cart = inject(CartService);
   auth = inject(AuthService);
   maxQuantity = MAX_QUANTITY;
+  sheet = input(false);
 
   earn = computed(() => this.cart.lines().reduce((n, l) => n + l.points_reward * l.quantity, 0));
 

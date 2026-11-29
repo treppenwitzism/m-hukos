@@ -10,7 +10,7 @@ import { CartPanelComponent } from './cart-panel.component';
 @Component({
   selector: 'app-menu',
   imports: [CurrencyPipe, RouterLink, CartPanelComponent],
-  host: { class: 'wide' },
+  host: { class: 'wide', '(document:keydown.escape)': 'sheetOpen.set(false)' },
   template: `
     <div class="page">
       <section class="hero">
@@ -90,6 +90,27 @@ import { CartPanelComponent } from './cart-panel.component';
 
         <app-cart-panel />
       </div>
+
+      @if (cart.count() > 0) {
+        <button type="button" class="cartbar" (click)="sheetOpen.set(true)">
+          <span class="cb-count">{{ cart.count() }}</span>
+          <span class="cb-label">View cart</span>
+          <strong>{{ cart.subtotal() | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }}</strong>
+        </button>
+      }
+
+      @if (sheetOpen()) {
+        <div class="sheet-wrap">
+          <div class="backdrop" (click)="sheetOpen.set(false)"></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="Your order" (click)="onSheetClick($event)">
+            <div class="sheet-bar">
+              <span class="grab" aria-hidden="true"></span>
+              <button type="button" class="close" (click)="sheetOpen.set(false)">Close</button>
+            </div>
+            <app-cart-panel [sheet]="true" />
+          </div>
+        </div>
+      }
     </div>
   `,
   styles: `
@@ -155,12 +176,54 @@ import { CartPanelComponent } from './cart-panel.component';
       .hero h1 { font-size: 26px; }
       .hero p { font-size: 14px; }
     }
+
+    .cartbar, .sheet-wrap { display: none; }
+
+    @media (max-width: 999px) {
+      .page { padding-bottom: 120px; }
+
+      .cartbar { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center;
+                 gap: 12px; min-height: 56px; padding: 0 20px 0 14px; border: 0; border-radius: 999px;
+                 background: var(--brand); color: var(--on-brand); box-shadow: 0 4px 0 var(--ink);
+                 font-family: var(--font-head); font-size: 15px; cursor: pointer; }
+      .cartbar:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+      .cb-count { min-width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+                  border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; }
+      .cb-label { flex: 1; text-align: left; font-weight: 700; }
+
+      .sheet-wrap { position: fixed; inset: 0; z-index: 40; display: block; }
+      .backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+      .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow-y: auto;
+               overscroll-behavior: contain; background: var(--surface); border-radius: 20px 20px 0 0; }
+      .sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; align-items: center;
+                   min-height: 56px; padding: 0 12px; background: var(--surface); }
+      .grab { position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px;
+              border-radius: 999px; background: var(--line); }
+      .close { min-height: 44px; padding: 0 12px; border: 0; background: none; font: 700 14px var(--font-body);
+               color: var(--muted); cursor: pointer; }
+    }
+
+    /* The bottom navigation is showing, so lift the cart bar above it */
+    @media (max-width: 900px) {
+      .cartbar { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    }
+
+    /* Phones: dish cards become compact rows */
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .dish { flex-direction: row; }
+      .photo { width: 112px; min-height: 112px; aspect-ratio: auto; flex: none; }
+      .reward { top: 6px; left: 6px; padding: 3px 8px; font-size: 11px; }
+      .info { padding: 12px; }
+    }
   `,
 })
+
 export class MenuComponent {
   private menuService = inject(MenuService);
   cart = inject(CartService);
   maxQuantity = MAX_QUANTITY;
+  sheetOpen = signal(false);
 
   categories = signal<Category[]>([]);
   loading = signal(true);
@@ -203,4 +266,9 @@ export class MenuComponent {
   onSearch(event: Event) {
     this.search.set((event.target as HTMLInputElement).value);
   }
+
+    onSheetClick(event: Event) {
+    if ((event.target as HTMLElement).closest('a')) this.sheetOpen.set(false);
+  }
+
 }
