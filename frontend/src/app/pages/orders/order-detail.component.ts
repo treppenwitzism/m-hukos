@@ -111,10 +111,10 @@ import { PointsService } from '../../core/points.service';
     .qr-frame { width: 264px; height: 264px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface);
                 display: flex; align-items: center; justify-content: center; }
     .msg { margin: 0; padding: 16px; border: 1.5px dashed var(--line-strong); border-radius: 8px; text-align: center; }
-    .info { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .info { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
     .info > div { display: flex; justify-content: space-between; gap: 12px; }
     .info span { color: var(--muted); }
-    .summary { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 0 12px; }
+    .summary { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 0 12px; }
     summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
     .lines { padding-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
     .line { display: flex; justify-content: space-between; gap: 12px; align-items: center; }

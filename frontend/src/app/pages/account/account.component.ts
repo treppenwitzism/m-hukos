@@ -56,7 +56,7 @@ import { errorMessage } from '../../core/http-error';
   styles: `
     .page { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 20px; }
-    .balance { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 20px 16px; display: flex;
+    .balance { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 20px 16px; display: flex;
                flex-direction: column; align-items: center; gap: 4px; }
     .label { font-size: 13px; color: var(--muted); }
     .center { text-align: center; }
@@ -70,7 +70,7 @@ import { errorMessage } from '../../core/http-error';
     .note { color: var(--muted); margin: 0; font-size: 14px; }
     .error { color: var(--danger); margin: 0; }
     .link { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
-    .details { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 12px; display: flex;
+    .details { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px; display: flex;
                flex-direction: column; gap: 8px; font-size: 14px; }
     .details > div { display: flex; justify-content: space-between; gap: 12px; }
     .details span { color: var(--muted); }

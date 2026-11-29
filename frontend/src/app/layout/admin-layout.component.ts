@@ -55,9 +55,15 @@ import { RESTAURANT_NAME } from '../core/app-info';
     main { flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px; }
 
     @media (max-width: 800px) {
-      nav { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; padding: 12px; }
-      .brand { width: 100%; padding-bottom: 8px; }
+      nav { flex-basis: 100%; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px;
+            padding: 10px 12px; overflow-x: auto; position: sticky; top: 0; z-index: 5;
+            scrollbar-width: none; }
+      nav::-webkit-scrollbar { display: none; }
+      .brand { flex: none; padding: 0 10px 0 0; }
+      .brand small { display: none; }
+      nav a, nav button { flex: none; white-space: nowrap; min-height: 40px; }
       .spacer, .who { display: none; }
+      main { padding: 16px; }
     }
   `,
 })

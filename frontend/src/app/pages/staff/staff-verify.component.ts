@@ -143,7 +143,7 @@ function extractToken(text: string): string | null {
     .banner { border: 1.5px dashed var(--line-strong); border-radius: 8px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
     .banner.ok { border-style: solid; border-color: var(--success); background: var(--success-tint); color: var(--success); }
     .banner.bad { background: var(--danger-tint); border-color: var(--danger); color: var(--danger); }
-    .card { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .big { font-size: 18px; }
     .pill { padding: 6px 12px; border: 1.5px solid var(--line-strong); border-radius: 999px; font-size: 13px; font-weight: 600; }
@@ -154,6 +154,12 @@ function extractToken(text: string): string | null {
     .lines .total { font-weight: 700; border-top: 1.5px solid var(--line-strong); padding-top: 8px; }
     .confirm { min-height: 56px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 17px; cursor: pointer; }
     .confirm:disabled { opacity: 0.6; cursor: default; }
+
+    @media (max-width: 800px) {
+      .page { padding: 16px; gap: 16px; }
+      .camera { min-height: 240px; }
+      video { max-height: 300px; }
+    }
   `,
 })
 export class StaffVerifyComponent {

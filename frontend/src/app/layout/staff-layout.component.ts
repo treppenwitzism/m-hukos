@@ -33,6 +33,12 @@ import { RESTAURANT_NAME } from '../core/app-info';
     .who { font-size: 14px; color: var(--muted); }
     button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface);
              font-size: 14px; cursor: pointer; }
+    
+    @media (max-width: 600px) {
+      header { padding: 10px 12px; gap: 8px; }
+      .who { display: none; }
+      button { min-height: 40px; padding: 0 12px; }
+    }
   `,
 })
 export class StaffLayoutComponent {

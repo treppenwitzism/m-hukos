@@ -72,7 +72,7 @@ import { hasQr, itemsSummary, statusLabel } from '../../core/order-utils';
     h1 { margin: 0; font-size: 20px; }
     .note { text-align: center; color: var(--muted); margin: 24px 0 0; }
     .error { color: var(--danger); margin: 0; }
-    .card { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .card.off { background: var(--bg-soft); border-color: var(--line-soft); color: var(--muted); }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .title { color: inherit; text-decoration: none; font-size: 15px; }
