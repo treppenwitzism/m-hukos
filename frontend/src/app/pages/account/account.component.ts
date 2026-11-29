@@ -56,26 +56,26 @@ import { errorMessage } from '../../core/http-error';
   styles: `
     .page { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 20px; }
-    .balance { border: 1.5px solid #3d4450; border-radius: 8px; padding: 20px 16px; display: flex;
+    .balance { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 20px 16px; display: flex;
                flex-direction: column; align-items: center; gap: 4px; }
-    .label { font-size: 13px; color: #5c6470; }
+    .label { font-size: 13px; color: var(--muted); }
     .center { text-align: center; }
     .big { font-size: 40px; line-height: 1.1; }
     .history { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
     .entry { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-             border-bottom: 1.5px solid #d5d9e0; padding-bottom: 8px; }
+             border-bottom: 1.5px solid var(--line); padding-bottom: 8px; }
     .entry-text { display: flex; flex-direction: column; font-size: 14px; }
-    .date { font-size: 12px; color: #5c6470; }
-    .gain { color: #1a7f37; }
-    .note { color: #5c6470; margin: 0; font-size: 14px; }
-    .error { color: #b3261e; margin: 0; }
+    .date { font-size: 12px; color: var(--muted); }
+    .gain { color: var(--success); }
+    .note { color: var(--muted); margin: 0; font-size: 14px; }
+    .error { color: var(--danger); margin: 0; }
     .link { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
-    .details { border: 1.5px solid #3d4450; border-radius: 8px; padding: 12px; display: flex;
+    .details { border: 1.5px solid var(--line-strong); border-radius: 8px; padding: 12px; display: flex;
                flex-direction: column; gap: 8px; font-size: 14px; }
     .details > div { display: flex; justify-content: space-between; gap: 12px; }
-    .details span { color: #5c6470; }
-    .secondary { min-height: 48px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff;
-                 color: #1f2328; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .details span { color: var(--muted); }
+    .secondary { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+                 color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
     .logout { margin-top: 8px; }
   `,
 })

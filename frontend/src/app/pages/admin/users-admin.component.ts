@@ -128,53 +128,53 @@ const ROLE_NAMES: Record<Role, string> = { customer: 'Customer', staff: 'Staff',
     .page { display: flex; flex-direction: column; gap: 16px; }
     h1 { margin: 0; font-size: 24px; }
     .filters { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
-    .search { flex: 1 1 260px; max-width: 360px; height: 44px; padding: 0 12px; border: 1.5px solid #3d4450;
+    .search { flex: 1 1 260px; max-width: 360px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line-strong);
               border-radius: 8px; font-size: 15px; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chips button { min-height: 44px; padding: 0 16px; border: 1.5px solid #3d4450; border-radius: 999px;
-                    background: #fff; font-size: 14px; cursor: pointer; }
-    .chips button.active { background: #1f2328; border-color: #1f2328; color: #fff; font-weight: 600; }
-    .error { color: #b3261e; margin: 0; font-size: 14px; }
-    .ok { color: #1a7f37; margin: 0; font-size: 14px; }
+    .chips button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 999px;
+                    background: var(--surface); font-size: 14px; cursor: pointer; }
+    .chips button.active { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+    .error { color: var(--danger); margin: 0; font-size: 14px; }
+    .ok { color: var(--success); margin: 0; font-size: 14px; }
     .cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-    .table-wrap { flex: 2 1 520px; min-width: 0; border: 1.5px solid #3d4450; border-radius: 8px; padding: 8px 16px; }
+    .table-wrap { flex: 2 1 520px; min-width: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 8px 16px; }
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { text-align: left; color: #5c6470; font-size: 13px; padding: 8px; border-bottom: 1.5px solid #3d4450; font-weight: 600; white-space: nowrap; }
-    td { padding: 10px 8px; border-bottom: 1.5px solid #d5d9e0; white-space: nowrap; }
+    th { text-align: left; color: var(--muted); font-size: 13px; padding: 8px; border-bottom: 1.5px solid var(--line-strong); font-weight: 600; white-space: nowrap; }
+    td { padding: 10px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
     tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #f4f5f7; }
-    tr.selected { background: #e8eefc; }
+    tbody tr:hover { background: var(--bg-soft); }
+    tr.selected { background: var(--brand-tint); }
     tr:last-child td { border-bottom: 0; }
     .right { text-align: right; }
-    .role { padding: 3px 10px; border: 1.5px solid #8a93a1; border-radius: 999px; font-size: 12px; color: #5c6470; }
-    .role.staff { border-color: #2b5fd9; color: #2b5fd9; font-weight: 600; }
-    .empty { color: #5c6470; text-align: center; padding: 16px 0; margin: 0; font-size: 14px; }
-    .hint { color: #5c6470; font-size: 12px; margin: 0; }
-    .panel { flex: 1 1 320px; min-width: 0; border: 1.5px solid #3d4450; border-radius: 8px; padding: 16px;
+    .role { padding: 3px 10px; border: 1.5px solid var(--line-soft); border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .role.staff { border-color: var(--brand-text); color: var(--brand-text); font-weight: 600; }
+    .empty { color: var(--muted); text-align: center; padding: 16px 0; margin: 0; font-size: 14px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 0; }
+    .panel { flex: 1 1 320px; min-width: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px;
              display: flex; flex-direction: column; gap: 14px; }
     .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
     .big { font-size: 18px; }
-    .sub { font-size: 13px; color: #5c6470; }
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5c6470; }
-    .field select { height: 44px; padding: 0 12px; border: 1.5px solid #3d4450; border-radius: 8px; font-size: 15px;
-                    background: #fff; color: #1f2328; }
-    .balance { display: flex; justify-content: space-between; align-items: baseline; border: 1.5px solid #d5d9e0;
+    .sub { font-size: 13px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .field select { height: 44px; padding: 0 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; font-size: 15px;
+                    background: var(--surface); color: var(--ink); }
+    .balance { display: flex; justify-content: space-between; align-items: baseline; border: 1.5px solid var(--line);
                border-radius: 8px; padding: 10px 12px; font-size: 14px; }
     .balance strong { font-size: 24px; }
     .adjust { display: flex; flex-direction: column; gap: 8px; }
     .adjust-row { display: flex; gap: 8px; }
-    .adjust-row input { height: 44px; padding: 0 12px; border: 1.5px solid #3d4450; border-radius: 8px; font-size: 14px; min-width: 0; }
+    .adjust-row input { height: 44px; padding: 0 12px; border: 1.5px solid var(--line-strong); border-radius: 8px; font-size: 14px; min-width: 0; }
     .adjust-row input:first-child { width: 110px; flex: none; }
     .adjust-row input:last-child { flex: 1; }
     .history { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
     .entry { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-             border-bottom: 1.5px solid #d5d9e0; padding-bottom: 8px; }
+             border-bottom: 1.5px solid var(--line); padding-bottom: 8px; }
     .entry-text { display: flex; flex-direction: column; font-size: 14px; }
-    .date { font-size: 12px; color: #5c6470; }
-    .gain { color: #1a7f37; }
-    .primary { min-height: 44px; border: 0; border-radius: 8px; background: #2b5fd9; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .secondary { min-height: 40px; padding: 0 14px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
+    .date { font-size: 12px; color: var(--muted); }
+    .gain { color: var(--success); }
+    .primary { min-height: 44px; border: 0; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 14px; cursor: pointer; }
+    .secondary { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-size: 13px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
   `,
 })

@@ -9,7 +9,10 @@ import { RESTAURANT_NAME } from '../core/app-info';
   template: `
     <div class="shell">
       <header>
-        <strong>{{ name }} · Staff</strong>
+        <span class="brand">
+          <img src="logo-mark.png" alt="" width="44" height="34" />
+          <strong>{{ name }} · Staff</strong>
+        </span>
         <div class="right">
           <span class="who">{{ auth.user()?.name }}</span>
           <button type="button" (click)="auth.logout()">Log out</button>
@@ -19,13 +22,16 @@ import { RESTAURANT_NAME } from '../core/app-info';
     </div>
   `,
   styles: `
-    .shell { min-height: 100dvh; display: flex; flex-direction: column; font-family: system-ui, sans-serif;
-             color: #1f2328; background: #fff; }
+    .shell { min-height: 100dvh; display: flex; flex-direction: column; font-family: var(--font-body);
+             color: var(--ink); background: var(--surface); }
     header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-             padding: 12px 24px; border-bottom: 1.5px solid #3d4450; }
+             padding: 12px 24px; border-top: 6px solid var(--brand); border-bottom: 3px solid var(--ink);}
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 34px; width: auto; }
+    .brand strong { font-family: var(--font-head); font-weight: 800; text-transform: uppercase; font-size: 14px; }
     .right { display: flex; align-items: center; gap: 12px; }
-    .who { font-size: 14px; color: #5c6470; }
-    button { min-height: 44px; padding: 0 16px; border: 1.5px solid #3d4450; border-radius: 8px; background: #fff;
+    .who { font-size: 14px; color: var(--muted); }
+    button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface);
              font-size: 14px; cursor: pointer; }
   `,
 })
