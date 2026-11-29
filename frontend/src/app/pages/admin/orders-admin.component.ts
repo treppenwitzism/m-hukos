@@ -217,7 +217,7 @@ export class AdminOrdersComponent {
   }
 
   payment(method: PaymentMethod | null): string {
-    return method === 'counter' ? 'Counter' : method === 'paymongo' ? 'Online' : '–';
+    return method === 'counter' ? 'Counter' : method === 'online' ? 'Online' : '–';
   }
 
   load() {

@@ -112,7 +112,7 @@ import { PointsService } from '../../core/points.service';
             @if (!onlineEnabled) {
               <span class="hint">Scheduled orders need online payment, which is coming soon.</span>
             } @else {
-              <span class="hint">Scheduled orders must be paid online with PayMongo.</span>
+              <span class="hint">Scheduled orders must be paid online.</span>
             }
           </fieldset>
 
@@ -143,12 +143,12 @@ import { PointsService } from '../../core/points.service';
             <button type="button" class="primary" [disabled]="!canOrder() || isScheduled()" (click)="place('counter')">
               {{ freeOnly() ? 'Place order · nothing to pay' : 'Pay at the counter' }}
             </button>
-            <button type="button" class="secondary" [disabled]="!canOrder() || !onlineEnabled || freeOnly()" (click)="place('paymongo')">
-              Pay online with PayMongo
+            <button type="button" class="secondary" [disabled]="!canOrder() || !onlineEnabled || freeOnly()" (click)="place('online')">
+              Pay online
             </button>
             <span class="hint center">
               @if (onlineEnabled) {
-                Pay online by card or e-wallet on PayMongo's page.
+                You'll be sent to HitPay's secure page to pay by card or e-wallet.
               } @else {
                 Online payment is coming soon.
               }
@@ -376,8 +376,22 @@ export class CheckoutComponent {
       next: (res) => {
         this.cart.clear();
         this.points.refresh();
-        this.submitting.set(false);
-        this.router.navigate(['/orders', res.order.id]);
+
+        if (method !== 'online') {
+          this.submitting.set(false);
+          this.router.navigate(['/orders', res.order.id]);
+          return;
+        }
+
+        this.orderService.startPayment(res.order.id).subscribe({
+          next: ({ checkout_url }) => {
+            window.location.href = checkout_url;
+          },
+          error: () => {
+            this.submitting.set(false);
+            this.router.navigate(['/orders', res.order.id], { queryParams: { pay: 'failed' } });
+          },
+        });
       },
       error: (err) => {
         this.error.set(errorMessage(err));

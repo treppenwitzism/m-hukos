@@ -1,4 +1,4 @@
 export const environment = {
   apiUrl: 'http://localhost:3000/api',
-  onlinePaymentsEnabled: false,
+  onlinePaymentsEnabled: true,
 };

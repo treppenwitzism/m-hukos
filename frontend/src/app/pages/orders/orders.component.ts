@@ -56,7 +56,7 @@ import { PointsService } from '../../core/points.service';
                     Cancel
                   </button>
                   @if (o.payment_method !== 'counter') {
-                    <button type="button" class="btn primary-sm" disabled title="Online payment is coming soon">
+                    <button type="button" class="btn primary-sm" [disabled]="busyId() === o.id" (click)="pay(o)">
                       Pay now
                     </button>
                   }
@@ -114,7 +114,7 @@ export class OrdersComponent {
     this.error.set('');
     this.orderService.list().subscribe({
       next: (orders) => {
-        this.orders.set([...orders].sort((a, b) => b.id - a.id)); 
+        this.orders.set([...orders].sort((a, b) => b.id - a.id));
         this.loading.set(false);
       },
       error: (err) => {
@@ -141,4 +141,19 @@ export class OrdersComponent {
       },
     });
   }
+
+  pay(order: Order) {
+    this.actionError.set('');
+    this.busyId.set(order.id);
+    this.orderService.startPayment(order.id).subscribe({
+      next: ({ checkout_url }) => {
+        window.location.href = checkout_url;
+      },
+      error: (err) => {
+        this.actionError.set(errorMessage(err));
+        this.busyId.set(null);
+      },
+    });
+  }
+
 }

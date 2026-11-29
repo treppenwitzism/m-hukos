@@ -5,13 +5,13 @@ import { toDataURL } from 'qrcode';
 import { OrderService } from '../../core/order.service';
 import { Order, OrderQr } from '../../core/models';
 import { errorMessage } from '../../core/http-error';
-import { hasQr, statusLabel } from '../../core/order-utils';
+import { hasQr, statusLabel, awaitingOnlinePayment } from '../../core/order-utils';
 import { PointsService } from '../../core/points.service';
 
 @Component({
-    selector: 'app-order-detail',
-    imports: [RouterLink, CurrencyPipe, DatePipe],
-    template: `
+  selector: 'app-order-detail',
+  imports: [RouterLink, CurrencyPipe, DatePipe],
+  template: `
     <div class="page">
       <a routerLink="/orders" class="back">&lt; My orders</a>
 
@@ -51,7 +51,15 @@ import { PointsService } from '../../core/points.service';
         } @else if (o.status === 'expired') {
           <p class="msg">This order expired because it was not paid in time.</p>
         } @else {
-          <p class="msg">Waiting for online payment.</p>
+          <section class="pay-block">
+            <strong>Waiting for payment</strong>
+            <span class="sub">Pay {{ o.total | currency: 'PHP' : 'symbol-narrow' : '1.0-2' }} online to confirm your order.</span>
+            @if (payError()) {
+              <p class="error" role="alert">{{ payError() }}</p>
+            }
+            <button type="button" class="pay" [disabled]="paying()" (click)="payNow()">Pay now</button>
+            <span class="sub">Already paid? This page updates by itself in a few seconds.</span>
+          </section>
         }
 
         <section class="info">
@@ -107,7 +115,7 @@ import { PointsService } from '../../core/points.service';
       }
     </div>
   `,
-    styles: `
+  styles: `
     .page { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
     .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
     .note { text-align: center; color: var(--muted); margin: 24px 0; }
@@ -134,69 +142,116 @@ import { PointsService } from '../../core/points.service';
     .secondary { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: 8px; color: var(--ink); font-weight: 600;
                  display: flex; align-items: center; justify-content: center; text-decoration: none; }
     .plain { min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .pay-block { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; text-align: center;
+                 background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; }
+    .pay { align-self: stretch; min-height: 52px; margin-top: 4px; border: 0; border-radius: 999px; background: var(--brand);
+           color: var(--on-brand); box-shadow: 0 4px 0 var(--ink); font: 700 15px var(--font-head); cursor: pointer; }
+    .pay:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .pay:disabled { opacity: 0.5; box-shadow: none; cursor: default; }
   `,
 })
 export class OrderDetailComponent {
-    private route = inject(ActivatedRoute);
-    private orderService = inject(OrderService);
-    private destroyRef = inject(DestroyRef);
-    private points = inject(PointsService);
+  private route = inject(ActivatedRoute);
+  private orderService = inject(OrderService);
+  private destroyRef = inject(DestroyRef);
+  private points = inject(PointsService);
 
-    private id = Number(this.route.snapshot.paramMap.get('id'));
+  paying = signal(false);
+  payError = signal(
+    this.route.snapshot.queryParamMap.get('pay') === 'failed'
+      ? "We couldn't open the payment page. Please press Pay now to try again."
+      : ''
+  );
 
-    readonly label = statusLabel;
-    readonly has = hasQr;
+  private id = Number(this.route.snapshot.paramMap.get('id'));
 
-    order = signal<Order | null>(null);
-    qr = signal<OrderQr | null>(null);
-    qrImage = signal('');
-    qrError = signal('');
-    loading = signal(true);
-    error = signal('');
+  readonly label = statusLabel;
+  readonly has = hasQr;
 
-    constructor() {
-        this.load();
+  order = signal<Order | null>(null);
+  qr = signal<OrderQr | null>(null);
+  qrImage = signal('');
+  qrError = signal('');
+  loading = signal(true);
+  error = signal('');
 
-        const timer = setInterval(() => this.refresh(), 8000);
-        this.destroyRef.onDestroy(() => clearInterval(timer));
+  constructor() {
+    this.load();
+
+    const timer = setInterval(() => this.refresh(), 8000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  private load() {
+    this.orderService.get(this.id).subscribe({
+      next: (order) => {
+        this.order.set(order);
+        this.loading.set(false);
+        this.loadQr(order);
+        if (awaitingOnlinePayment(order)) this.checkPayment();
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private refresh() {
+    const current = this.order();
+    if (!current) return;
+
+    if (awaitingOnlinePayment(current)) {
+      this.checkPayment();
+      return;
     }
+    if (!hasQr(current)) return;
 
-    private load() {
-        this.orderService.get(this.id).subscribe({
-            next: (order) => {
-                this.order.set(order);
-                this.loading.set(false);
-                this.loadQr(order);
-            },
-            error: (err) => {
-                this.error.set(errorMessage(err));
-                this.loading.set(false);
-            },
-        });
-    }
+    this.orderService.get(this.id).subscribe({
+      next: (updated) => {
+        this.order.set(updated);
+        if (!hasQr(updated)) this.qrImage.set('');
+      },
+      error: () => { },
+    });
+  }
 
-    private refresh() {
-        const current = this.order();
-        if (!current || !hasQr(current)) return;
-        this.orderService.get(this.id).subscribe({
-            next: (updated) => {
-                const wasFulfilled = current.status === 'fulfilled';
-                this.order.set(updated);
-                if (!hasQr(updated)) this.qrImage.set('');
-                if (updated.status === 'fulfilled' && !wasFulfilled) this.points.refresh();
-            },
-            error: () => { },
-        });
-    }
+  private loadQr(order: Order) {
+    if (!hasQr(order) || this.qrImage()) return;
+    this.orderService.qr(this.id).subscribe({
+      next: async (qr) => {
+        this.qr.set(qr);
+        this.qrImage.set(await toDataURL(qr.url, { width: 240, margin: 1 }));
+      },
+      error: (err) => this.qrError.set(errorMessage(err)),
+    });
+  }
 
-    private loadQr(order: Order) {
-        if (!hasQr(order) || this.qrImage()) return;
-        this.orderService.qr(this.id).subscribe({
-            next: async (qr) => {
-                this.qr.set(qr);
-                this.qrImage.set(await toDataURL(qr.url, { width: 240, margin: 1 }));
-            },
-            error: (err) => this.qrError.set(errorMessage(err)),
-        });
-    }
+  private checkPayment() {
+    this.orderService.confirmPayment(this.id).subscribe({
+      next: (updated) => {
+        const before = this.order();
+        this.order.set(updated);
+        if (before && before.status !== updated.status) {
+          this.points.refresh();
+          this.loadQr(updated);
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  payNow() {
+    this.payError.set('');
+    this.paying.set(true);
+    this.orderService.startPayment(this.id).subscribe({
+      next: ({ checkout_url }) => {
+        window.location.href = checkout_url;
+      },
+      error: (err) => {
+        this.payError.set(errorMessage(err));
+        this.paying.set(false);
+      },
+    });
+  }
 }

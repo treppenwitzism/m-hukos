@@ -39,3 +39,7 @@ export function statusName(status: OrderStatus): string {
       return 'Expired';
   }
 }
+
+export function awaitingOnlinePayment(order: Order): boolean {
+  return order.status === 'pending' && order.payment_method !== 'counter';
+}
