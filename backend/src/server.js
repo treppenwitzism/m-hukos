@@ -1,5 +1,6 @@
 // Loads settings from .env
 require('dotenv').config();
+require('./config/env').checkEnv();
 
 const app = require('./app');
 const { start: startQrCleanup } = require('./jobs/expireQrTokens');
