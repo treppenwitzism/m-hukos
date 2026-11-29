@@ -61,7 +61,7 @@ export interface MyReviewStatus {
 }
 
 export type OrderStatus = 'pending' | 'paid' | 'fulfilled' | 'expired' | 'cancelled';
-export type PaymentMethod = 'counter' | 'paymongo';
+export type PaymentMethod = 'counter' | 'online';
 
 export interface OrderItem {
   id: number;

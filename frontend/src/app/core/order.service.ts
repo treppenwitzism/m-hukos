@@ -39,4 +39,15 @@ export class OrderService {
   qr(id: number) {
     return this.http.get<{ qr: OrderQr }>(`${this.base}/orders/${id}/qr`).pipe(map((r) => r.qr));
   }
+
+  startPayment(id: number) {
+    return this.http.post<{ checkout_url: string }>(`${this.base}/orders/${id}/pay`, {});
+  }
+
+  confirmPayment(id: number) {
+    return this.http
+      .post<{ order: Order }>(`${this.base}/orders/${id}/pay/confirm`, {})
+      .pipe(map((r) => r.order));
+  }
+
 }
