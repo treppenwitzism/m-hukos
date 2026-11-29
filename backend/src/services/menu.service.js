@@ -25,6 +25,21 @@ function parsePointsCost(value) {
   return n;
 }
 
+const MAX_PROMOTED = 4;
+
+function parseFlag(value, field) {
+  if (typeof value !== 'boolean') {
+    throw httpError(400, `${field} must be true or false.`);
+  }
+  return value;
+}
+
+async function requirePromoRoom(excludeId = 0) {
+  if ((await Menu.countPromoted(excludeId)) >= MAX_PROMOTED) {
+    throw httpError(409, `Up to ${MAX_PROMOTED} dishes can be featured at once. Turn one off first.`);
+  }
+}
+
 function parseName(value) {
   if (typeof value !== 'string' || value.trim() === '') {
     throw httpError(400, 'Name is required.');
@@ -63,6 +78,9 @@ async function createItem(body) {
     body.points_reward === undefined ? 0 : parsePointsReward(body.points_reward);
   const points_cost =
     body.points_cost === undefined ? null : parsePointsCost(body.points_cost);
+  const is_promoted =
+    body.is_promoted === undefined ? false : parseFlag(body.is_promoted, 'is_promoted');
+  if (is_promoted) await requirePromoRoom();
   await requireCategory(body.category_id);
 
   const id = await Menu.createItem({
@@ -72,6 +90,7 @@ async function createItem(body) {
     price,
     points_reward,
     points_cost,
+    is_promoted,
     image_url: body.image_url || null,
   });
 
@@ -93,7 +112,11 @@ async function updateItem(id, body) {
   }
   if (body.points_cost !== undefined) {
     fields.points_cost = parsePointsCost(body.points_cost);
-}
+  }
+  if (body.is_promoted !== undefined) {
+    fields.is_promoted = parseFlag(body.is_promoted, 'is_promoted');
+    if (fields.is_promoted) await requirePromoRoom(id);
+  }
   if (body.description !== undefined) fields.description = body.description;
   if (body.image_url !== undefined) fields.image_url = body.image_url;
 

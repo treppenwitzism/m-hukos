@@ -24,6 +24,8 @@ export interface MenuItem {
   points_reward: number;
   avg_rating?: number | null;
   review_count?: number;
+  points_cost?: number | null;
+  is_promoted?: boolean;
 }
 
 export interface Category {
