@@ -18,13 +18,13 @@ function tokenExpiry(scheduledFor) {
   return new Date(start + QR_TTL_HOURS * 60 * 60 * 1000);
 }
 
-const PAYMENT_METHODS = ['counter', 'paymongo'];
+const PAYMENT_METHODS = ['counter', 'online'];
 
 function parsePaymentMethod(value, scheduledFor) {
   // Default: counter for pickup-now orders, online for scheduled ones
-  const method = value === undefined ? (scheduledFor ? 'paymongo' : 'counter') : value;
+  const method = value === undefined ? (scheduledFor ? 'online' : 'counter') : value;
   if (!PAYMENT_METHODS.includes(method)) {
-    throw httpError(400, "payment_method must be 'counter' or 'paymongo'.");
+    throw httpError(400, "payment_method must be 'counter' or 'online'.");
   }
   if (method === 'counter' && scheduledFor) {
     throw httpError(400, 'Scheduled orders must be paid online.');
@@ -188,7 +188,6 @@ async function cancelOrder(user, id) {
   return Order.findOrderById(id);
 }
 
-// Called when payment is confirmed by PayMongo webhook
 async function markPaid(orderId) {
   const order = await Order.findOrderById(orderId);
   if (!order) throw httpError(404, 'Order not found.');

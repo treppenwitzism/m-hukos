@@ -11,6 +11,7 @@ router.use('/staff', require('./staff.routes'));
 router.use(require('./points.routes'));
 router.use(require('./reviews.routes'));
 router.use(require('./admin.routes'));  
+router.use('/payments', require('./payments.routes'));
 
 // Only exists outside production
 if (process.env.NODE_ENV !== 'production') {
