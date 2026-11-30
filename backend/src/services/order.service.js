@@ -207,6 +207,13 @@ async function markPaid(orderId) {
       },
       db
     );
+
+    AuditService.record({
+      action: 'order.paid',
+      entity_type: 'order', entity_id: orderId, entity_label: `Order #${orderId}`,
+      details: { via: 'online' },
+    });
+
     await Points.awardForOrder(order, db);
   });
 
@@ -228,6 +235,11 @@ async function expireStale(cutoffs) {
       return true;
     });
     if (done) count += 1;
+
+    AuditService.record({
+      action: 'order.expire',
+      entity_type: 'order', entity_id: order.id, entity_label: `Order #${order.id}`,
+    });
   }
   return count;
 }

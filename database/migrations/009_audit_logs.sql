@@ -1,0 +1,22 @@
+CREATE TABLE audit_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  category ENUM('activity', 'security', 'system') NOT NULL DEFAULT 'activity',
+  action VARCHAR(60) NOT NULL,
+  actor_id INT NULL,
+  actor_name VARCHAR(100) NULL,
+  actor_role VARCHAR(20) NULL,
+  entity_type VARCHAR(40) NULL,
+  entity_id VARCHAR(40) NULL,
+  entity_label VARCHAR(150) NULL,
+  details JSON NULL,
+  ip VARCHAR(64) NULL,
+  user_agent VARCHAR(255) NULL,
+  method VARCHAR(10) NULL,
+  path VARCHAR(255) NULL,
+  status SMALLINT NULL,
+  INDEX idx_audit_created (created_at),
+  INDEX idx_audit_category (category, created_at),
+  INDEX idx_audit_actor (actor_id),
+  INDEX idx_audit_entity (entity_type, entity_id)
+);

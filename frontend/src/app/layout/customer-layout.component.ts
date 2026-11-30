@@ -1,4 +1,4 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
@@ -30,6 +30,12 @@ import { RESTAURANT_NAME, RESTAURANT_TAGLINE } from '../core/app-info';
             @if (auth.user()) {
               @if (points.balance() !== null) {
                 <a routerLink="/account" class="chip">★ {{ points.balance() }} pts</a>
+              }
+              @if (isStaff()) {
+                <a routerLink="/staff" class="link role-link">Staff screen</a>
+              }
+              @if (isAdmin()) {
+                <a routerLink="/admin" class="link role-link">Admin</a>
               }
               <button type="button" class="link" (click)="auth.logout()">Log out</button>
             } @else {
@@ -89,6 +95,7 @@ import { RESTAURANT_NAME, RESTAURANT_TAGLINE } from '../core/app-info';
     .bottom { display: none; }
 
     @media (max-width: 900px) {
+      .role-link { display: none; }
       .bar { grid-template-columns: 1fr auto; padding: 0 16px; }
       .pills { display: none; }
       .bottom { position: sticky; bottom: 0; display: flex; background: var(--surface); border-top: 3px solid var(--ink); }
@@ -112,6 +119,9 @@ export class CustomerLayoutComponent {
   points = inject(PointsService);
   name = RESTAURANT_NAME;
   tagline = RESTAURANT_TAGLINE;
+
+  isStaff = computed(() => ['staff', 'admin'].includes(this.auth.user()?.role ?? ''));
+  isAdmin = computed(() => this.auth.user()?.role === 'admin');
 
   constructor() {
     effect(() => {

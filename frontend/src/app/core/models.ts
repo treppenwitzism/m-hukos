@@ -179,3 +179,30 @@ export interface AdminReview {
   menu_item_id: number;
   item_name: string;
 }
+
+export interface AuditLog {
+  id: number;
+  created_at: string;
+  category: 'activity' | 'security' | 'system';
+  action: string;
+  actor_id: number | null;
+  actor_name: string | null;
+  actor_role: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  entity_label: string | null;
+  details: any;
+  ip: string | null;
+  user_agent: string | null;
+  method: string | null;
+  path: string | null;
+  status: number | null;
+}
+
+export interface AuditPage {
+  logs: AuditLog[];
+  total: number;
+  page: number;
+  limit: number;
+  actions: string[];
+}

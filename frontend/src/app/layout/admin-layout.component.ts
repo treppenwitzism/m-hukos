@@ -21,6 +21,7 @@ import { RESTAURANT_NAME } from '../core/app-info';
         <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
         <a routerLink="/admin/reviews" routerLinkActive="active">Reviews</a>
         <a routerLink="/admin/users" routerLinkActive="active">Users and points</a>
+        <a routerLink="/admin/audit" routerLinkActive="active">Audit log</a>
 
         <div class="spacer"></div>
 
@@ -39,7 +40,8 @@ import { RESTAURANT_NAME } from '../core/app-info';
     .shell { display: flex; flex-wrap: wrap; min-height: 100dvh; font-family: var(--font-body);
              color: var(--ink); background: var(--bg); }
     nav { flex: 0 0 240px; box-sizing: border-box; padding: 24px 16px; background: var(--ink);
-          display: flex; flex-direction: column; gap: 6px; }
+          display: flex; flex-direction: column; gap: 6px;
+          position: sticky; top: 0; height: 100dvh; align-self: flex-start; overflow-y: auto; }
     .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 20px; color: #fff; }
     .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; }
     .brand strong { display: block; font-family: var(--font-head); font-weight: 800; font-size: 15px; line-height: 1.2; }
@@ -57,7 +59,7 @@ import { RESTAURANT_NAME } from '../core/app-info';
     @media (max-width: 800px) {
       nav { flex-basis: 100%; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px;
             padding: 10px 12px; overflow-x: auto; position: sticky; top: 0; z-index: 5;
-            scrollbar-width: none; }
+            scrollbar-width: none; height: auto; align-self: auto; }
       nav::-webkit-scrollbar { display: none; }
       .brand { flex: none; padding: 0 10px 0 0; }
       .brand small { display: none; }
