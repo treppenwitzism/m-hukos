@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const QrToken = require('../models/qrToken.model');
 const Points = require('./points.service');
 const Schedule = require('./schedule.service');
+const AuditService = require('./audit.service');
 
 const MAX_LINES = 30;
 const MAX_QUANTITY = 20;
