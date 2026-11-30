@@ -3,6 +3,7 @@ const OrderService = require('./order.service');
 const HitPay = require('./hitpay.service');
 const cfg = require('../config/hitpay');
 const httpError = require('../utils/httpError');
+const AuditService = require('./audit.service');
 
 const cents = (value) => Math.round(Number(value) * 100);
 
