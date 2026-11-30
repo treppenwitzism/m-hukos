@@ -23,3 +23,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+
+#Database files
+/database/reset-demo.sql
