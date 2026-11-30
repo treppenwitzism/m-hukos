@@ -36,7 +36,7 @@ async function startPayment(user, orderId) {
 async function confirmPayment(orderId) {
   const order = await Order.findOrderById(orderId);
   if (!order) return null;
-  if (!['pending', 'expired', 'cancelled'].includes(order.status)) return order; 
+  if (!['pending', 'expired', 'cancelled'].includes(order.status)) return order;
 
   const info = await Order.findPaymentInfo(orderId);
   if (!info || !info.payment_ref) return order;
@@ -62,6 +62,13 @@ async function confirmPayment(orderId) {
     return order;
   }
 
+  AuditService.record({
+    category: 'system',
+    action: 'payment.refund_needed',
+    entity_type: 'order', entity_id: orderId, entity_label: `Order #${orderId}`,
+    details: { reason: 'Paid after the order was cancelled or expired' },
+  });
+
   await OrderService.markPaid(orderId);
   return Order.findOrderById(orderId);
 }
@@ -73,6 +80,7 @@ async function confirmForCustomer(user, orderId) {
 }
 
 async function handleWebhook(body) {
+  AuditService.record({ category: 'system', action: 'payment.webhook' });
   const requestId = body.payment_request_id || body.id;
   const orderId = requestId ? await Order.findIdByPaymentRef(String(requestId)) : null;
   if (!orderId) {

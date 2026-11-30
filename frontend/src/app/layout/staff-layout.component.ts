@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { RESTAURANT_NAME } from '../core/app-info';
 
 @Component({
   selector: 'app-staff-layout',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   template: `
     <div class="shell">
       <header>
@@ -14,7 +14,11 @@ import { RESTAURANT_NAME } from '../core/app-info';
           <strong>{{ name }} · Staff</strong>
         </span>
         <div class="right">
+          @if (auth.user()?.role === 'admin') {
+            <a routerLink="/admin" class="who">Back to admin</a>
+          }
           <span class="who">{{ auth.user()?.name }}</span>
+          <a routerLink="/menu" class="who">View menu</a>
           <button type="button" (click)="auth.logout()">Log out</button>
         </div>
       </header>
